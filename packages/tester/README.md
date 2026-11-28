@@ -14,9 +14,9 @@ spar add test path:../tester
 
 Spar has no re-exports, so import each piece from its own file. As a package dependency (verified):
 ```spar
-import pkg { Test } from "test/core/test";
-import pkg { assertEqual } from "test/assertions/equality";
-import pkg { runMain } from "test/cli/runner";
+use pkg test::core::test::{ Test };
+use pkg test::assertions::equality::{ assertEqual };
+use pkg test::cli::runner::{ runMain };
 ```
 
 The examples in this repository import by relative path instead.
@@ -24,10 +24,10 @@ The examples in this repository import by relative path instead.
 ## Your first test
 
 ```spar
-import { Test } from "../src/core/test.spar";
-import { TestSuite } from "../src/core/suite.spar";
-import { assertEqual } from "../src/assertions/equality.spar";
-import { runMain } from "../src/cli/runner.spar";
+use mod super::src::core::test::{ Test };
+use mod super::src::core::suite::{ TestSuite };
+use mod super::src::assertions::equality::{ assertEqual };
+use mod super::src::cli::runner::{ runMain };
 
 fn additionWorks() -> void {
     assertEqual(actual: 2 + 2, expected: 4);
@@ -75,7 +75,7 @@ not `int`. Every assertion takes an optional `message:`.
 | `assertions/basic.spar` | `assertThat`, `assertTrue`, `assertFalse`, `fail` |
 | `assertions/equality.spar` | `assertEqual`, `assertNotEqual` (int); `...Str`, `...Bool` variants; `assertEqualFloat` (optional `tolerance:`); list forms `assertEqualInts`, `assertEqualStrs`, `assertEqualFloats`, `assertEqualBools` |
 | `assertions/comparison.spar` | `assertGreater`, `assertGreaterOrEqual`, `assertLess`, `assertLessOrEqual` (int, `bound:`); `...Float` variants |
-| `assertions/collections.spar` | `assertContains`, `assertNotContains`, `assertEmpty`, `assertNotEmpty` (`List<int>`); `...Str` variants for `List<str>`; `assertLength` (any list) |
+| `assertions/collections.spar` | `assertContains`, `assertNotContains`, `assertEmpty`, `assertNotEmpty` (`List<int>`); `...Str` variants for `List<string>`; `assertLength` (any list) |
 | `assertions/strings.spar` | `assertStringContains`, `assertStartsWith`, `assertEndsWith` |
 | `assertions/errors.spar` | `assertFails` (see limitations) |
 

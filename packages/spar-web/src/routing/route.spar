@@ -1,7 +1,7 @@
-import { Context } from "../http/context.spar";
-import { Response } from "../http/response.spar";
-import { HttpMethod } from "../http/request.spar";
-import { Middleware } from "../middleware/middleware.spar";
+use mod super::http::context::{ Context };
+use mod super::http::response::{ Response };
+use mod super::http::request::{ HttpMethod };
+use mod super::middleware::middleware::{ Middleware };
 
 fn noHandler(ctx: Context) -> Response {
     return Response.empty(status: 501);
@@ -12,7 +12,7 @@ fn noHandler(ctx: Context) -> Response {
 // `middleware` runs only for this route (inside any group middleware).
 export struct Route {
     method: HttpMethod = HttpMethod::Get;
-    path: str = "/";
+    path: string = "/";
     handler: fn(Context) -> Response = noHandler;
     middleware: List<Middleware> = [];
 };
@@ -20,38 +20,38 @@ export struct Route {
 // Routes under a shared prefix and middleware. Groups nest through `groups`.
 // Group middleware wraps every route in the group, outermost group first.
 export struct RouteGroup {
-    prefix: str = "";
+    prefix: string = "";
     routes: List<Route> = [];
     middleware: List<Middleware> = [];
     groups: List<RouteGroup> = [];
 };
 
 impl Route {
-    fn get(path: str, handler: fn(Context) -> Response, middleware: List<Middleware> = []) -> Route {
+    fn get(path: string, handler: fn(Context) -> Response, middleware: List<Middleware> = []) -> Route {
         return Route(method: HttpMethod::Get, path: path, handler: handler, middleware: middleware);
     };
 
-    fn post(path: str, handler: fn(Context) -> Response, middleware: List<Middleware> = []) -> Route {
+    fn post(path: string, handler: fn(Context) -> Response, middleware: List<Middleware> = []) -> Route {
         return Route(method: HttpMethod::Post, path: path, handler: handler, middleware: middleware);
     };
 
-    fn put(path: str, handler: fn(Context) -> Response, middleware: List<Middleware> = []) -> Route {
+    fn put(path: string, handler: fn(Context) -> Response, middleware: List<Middleware> = []) -> Route {
         return Route(method: HttpMethod::Put, path: path, handler: handler, middleware: middleware);
     };
 
-    fn patch(path: str, handler: fn(Context) -> Response, middleware: List<Middleware> = []) -> Route {
+    fn patch(path: string, handler: fn(Context) -> Response, middleware: List<Middleware> = []) -> Route {
         return Route(method: HttpMethod::Patch, path: path, handler: handler, middleware: middleware);
     };
 
-    fn delete(path: str, handler: fn(Context) -> Response, middleware: List<Middleware> = []) -> Route {
+    fn delete(path: string, handler: fn(Context) -> Response, middleware: List<Middleware> = []) -> Route {
         return Route(method: HttpMethod::Delete, path: path, handler: handler, middleware: middleware);
     };
 
-    fn head(path: str, handler: fn(Context) -> Response, middleware: List<Middleware> = []) -> Route {
+    fn head(path: string, handler: fn(Context) -> Response, middleware: List<Middleware> = []) -> Route {
         return Route(method: HttpMethod::Head, path: path, handler: handler, middleware: middleware);
     };
 
-    fn options(path: str, handler: fn(Context) -> Response, middleware: List<Middleware> = []) -> Route {
+    fn options(path: string, handler: fn(Context) -> Response, middleware: List<Middleware> = []) -> Route {
         return Route(method: HttpMethod::Options, path: path, handler: handler, middleware: middleware);
     };
 };

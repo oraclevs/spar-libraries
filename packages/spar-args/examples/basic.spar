@@ -3,13 +3,13 @@
 //   spar examples/basic.spar Ada
 //   spar examples/basic.spar Ada --shout --times 2
 //   spar examples/basic.spar --help
-import { Cli } from "../src/config/cli.spar";
-import { ArgOption } from "../src/config/option.spar";
-import { Flag } from "../src/config/flag.spar";
-import { Positional } from "../src/config/positional.spar";
-import { ValueSpec, ValueKind } from "../src/config/value_spec.spar";
-import { Matches } from "../src/result/matches.spar";
-import { parseOrExit } from "../src/parser/parser.spar";
+use mod super::src::config::cli::{ Cli };
+use mod super::src::config::option::{ ArgOption };
+use mod super::src::config::flag::{ Flag };
+use mod super::src::config::positional::{ Positional };
+use mod super::src::config::value_spec::{ ValueSpec, ValueKind };
+use mod super::src::result::matches::{ Matches };
+use mod super::src::parser::parser::{ parseOrExit };
 
 fn buildCli() -> Cli {
     return Cli(
@@ -43,9 +43,9 @@ fn buildCli() -> Cli {
 
 fn main() -> int {
     var matches: Matches = parseOrExit(cli: buildCli());
-    var who: str = matches.getStr(name: "who").unwrap();
+    var who: string = matches.getStr(name: "who").unwrap();
     var times: int = matches.getInt(name: "times").unwrapOr(fallback: 1);
-    var mut line: str = "Hello, ${who}!";
+    var mut line: string = "Hello, ${who}!";
     if matches.flag(name: "shout") {
         line = line.upper();
     }

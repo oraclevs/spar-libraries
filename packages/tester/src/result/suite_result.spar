@@ -1,8 +1,8 @@
-import { Failure } from "./failure.spar";
-import { TestResult, TestStatus } from "./test_result.spar";
+use mod self::failure::{ Failure };
+use mod self::test_result::{ TestResult, TestStatus };
 
 export struct SuiteResult {
-    name: str;
+    name: string;
     testResults: List<TestResult> = [];
     // Failures of beforeAll / afterAll hooks (not tied to one test).
     hookFailures: List<Failure> = [];

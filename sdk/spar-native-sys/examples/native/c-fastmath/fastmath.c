@@ -32,6 +32,31 @@ static spar_status_t SPAR_CALL fm_add(SparEnv *env, void *ud, const SparValue *a
     return SPAR_OK;
 }
 
+static spar_status_t SPAR_CALL fm_echo_u64(SparEnv *env, void *ud, const SparValue *argv, uint64_t argc, SparValue *out) {
+    (void)env; (void)ud; (void)argc;
+    if (argv[0].tag != SPAR_TAG_UINT) return SPAR_E_TYPE;
+    *out = spar_uint(argv[0].payload.u64);
+    return SPAR_OK;
+}
+
+static spar_status_t SPAR_CALL fm_echo_i8(SparEnv *env, void *ud, const SparValue *argv, uint64_t argc, SparValue *out) {
+    (void)ud; (void)argc;
+    int64_t value;
+    spar_status_t status = g_api->int_get(env, argv[0], &value);
+    if (status != SPAR_OK) return status;
+    *out = spar_int(value);
+    return SPAR_OK;
+}
+
+static spar_status_t SPAR_CALL fm_echo_f32(SparEnv *env, void *ud, const SparValue *argv, uint64_t argc, SparValue *out) {
+    (void)ud; (void)argc;
+    double value;
+    spar_status_t status = g_api->float_get(env, argv[0], &value);
+    if (status != SPAR_OK) return status;
+    *out = spar_float(value);
+    return SPAR_OK;
+}
+
 static spar_status_t SPAR_CALL fm_hypot(SparEnv *env, void *ud, const SparValue *argv, uint64_t argc, SparValue *out) {
     (void)ud; (void)argc;
     double x, y;
@@ -254,8 +279,24 @@ static spar_status_t SPAR_CALL module_init(const SparApiV0 *api, SparModule *m, 
     static const SparParamSpec data[] = {{STR("data"), STR("Bytes")}};
     static const SparParamSpec values[] = {{STR("values"), STR("Slice<float>")}};
     static const SparParamSpec n_int[] = {{STR("n"), STR("int")}};
+    static const SparParamSpec value_u64[] = {{STR("value"), STR("u64")}};
+    static const SparParamSpec value_i8[] = {{STR("value"), STR("i8")}};
+    static const SparParamSpec value_i16[] = {{STR("value"), STR("i16")}};
+    static const SparParamSpec value_i32[] = {{STR("value"), STR("i32")}};
+    static const SparParamSpec value_u8[] = {{STR("value"), STR("u8")}};
+    static const SparParamSpec value_u16[] = {{STR("value"), STR("u16")}};
+    static const SparParamSpec value_u32[] = {{STR("value"), STR("u32")}};
+    static const SparParamSpec value_f32[] = {{STR("value"), STR("f32")}};
     spar_status_t s;
     if ((s = add_fn(m, "add", ab_int, 2, "int", fm_add)) != SPAR_OK) return s;
+    if ((s = add_fn(m, "echoU64", value_u64, 1, "u64", fm_echo_u64)) != SPAR_OK) return s;
+    if ((s = add_fn(m, "echoI8", value_i8, 1, "i8", fm_echo_i8)) != SPAR_OK) return s;
+    if ((s = add_fn(m, "echoI16", value_i16, 1, "i16", fm_echo_i8)) != SPAR_OK) return s;
+    if ((s = add_fn(m, "echoI32", value_i32, 1, "i32", fm_echo_i8)) != SPAR_OK) return s;
+    if ((s = add_fn(m, "echoU8", value_u8, 1, "u8", fm_echo_i8)) != SPAR_OK) return s;
+    if ((s = add_fn(m, "echoU16", value_u16, 1, "u16", fm_echo_i8)) != SPAR_OK) return s;
+    if ((s = add_fn(m, "echoU32", value_u32, 1, "u32", fm_echo_i8)) != SPAR_OK) return s;
+    if ((s = add_fn(m, "echoF32", value_f32, 1, "f32", fm_echo_f32)) != SPAR_OK) return s;
     if ((s = add_fn(m, "hypot", xy, 2, "float", fm_hypot)) != SPAR_OK) return s;
     if ((s = add_fn(m, "strLen", text, 1, "int", fm_str_len)) != SPAR_OK) return s;
     if ((s = add_fn(m, "shout", text, 1, "str", fm_shout)) != SPAR_OK) return s;

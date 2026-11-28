@@ -1,43 +1,43 @@
-import pkg { Test } from "test/core/test";
-import pkg { TestSuite } from "test/core/suite";
-import pkg { assertTrue, assertFalse } from "test/assertions/basic";
-import pkg { assertEqual, assertEqualStr } from "test/assertions/equality";
-import pkg { assertStringContains } from "test/assertions/strings";
-import pkg { runMain } from "test/cli/runner";
-import pkg { absolute } from "std/path";
-import pkg { exists, removeFile, readText, writeText, createDir, removeDir } from "std/fs";
-import pkg { Logger } from "log/core/logger";
-import pkg { LoggerConfig } from "log/core/config";
-import pkg { Sink, SinkKind } from "log/sink/sink";
-import pkg { Formatter, FormatStyle } from "log/format/formatter";
-import { Context, jsonBody, requireJson } from "../src/http/context.spar";
-import { Response, Cookie, serializeCookie, isLocalPath } from "../src/http/response.spar";
-import { HttpMethod, Request, makeRequest, parseRequest } from "../src/http/request.spar";
-import { statusNotFound, statusUnprocessableEntity, reasonPhrase } from "../src/http/status.spar";
-import { WebError, conflict, forbidden, unauthorized, raise } from "../src/error/web_error.spar";
-import { Middleware, middleware } from "../src/middleware/middleware.spar";
-import { CorsConfig, cors } from "../src/middleware/cors.spar";
-import { requestLogger } from "../src/middleware/request_log.spar";
-import { Route, RouteGroup } from "../src/routing/route.spar";
-import { App, AppConfig, Server } from "../src/app/app.spar";
-import { staticFiles, resolveStatic, mimeType, isSafeRelative } from "../src/static/files.spar";
-import { parseHttpRequest, serializeResponse } from "../src/transport/stdio.spar";
-import { crlf } from "../src/internal/utils.spar";
-import { okText, echoParams, patternOf, build, call, get, hdrs } from "./support.spar";
+use pkg test::core::test::{ Test };
+use pkg test::core::suite::{ TestSuite };
+use pkg test::assertions::basic::{ assertTrue, assertFalse };
+use pkg test::assertions::equality::{ assertEqual, assertEqualStr };
+use pkg test::assertions::strings::{ assertStringContains };
+use pkg test::cli::runner::{ runMain };
+use pkg std::path::{ absolute };
+use pkg std::fs::{ exists, removeFile, readText, writeText, createDir, removeDir };
+use pkg log::core::logger::{ Logger };
+use pkg log::core::config::{ LoggerConfig };
+use pkg log::sink::sink::{ Sink, SinkKind };
+use pkg log::format::formatter::{ Formatter, FormatStyle };
+use mod super::src::http::context::{ Context, jsonBody, requireJson };
+use mod super::src::http::response::{ Response, Cookie, serializeCookie, isLocalPath };
+use mod super::src::http::request::{ HttpMethod, Request, makeRequest, parseRequest };
+use mod super::src::http::status::{ statusNotFound, statusUnprocessableEntity, reasonPhrase };
+use mod super::src::error::web_error::{ WebError, conflict, forbidden, unauthorized, raise };
+use mod super::src::middleware::middleware::{ Middleware, middleware };
+use mod super::src::middleware::cors::{ CorsConfig, cors };
+use mod super::src::middleware::request_log::{ requestLogger };
+use mod super::src::routing::route::{ Route, RouteGroup };
+use mod super::src::app::app::{ App, AppConfig, Server };
+use mod super::src::static::files::{ staticFiles, resolveStatic, mimeType, isSafeRelative };
+use mod super::src::transport::stdio::{ parseHttpRequest, serializeResponse };
+use mod super::src::internal::utils::{ crlf };
+use mod self::support::{ okText, echoParams, patternOf, build, call, get, hdrs };
 
 struct Item {
     id: int = 0;
-    name: str = "";
+    name: string = "";
 };
 
 struct NewUser {
-    name: str = "";
+    name: string = "";
     age: int = 0;
 };
 
 // Middleware that appends its label to a "trace" local before the handler and
 // to the x-after header after it, so order is observable.
-fn tracer(label: str) -> Middleware {
+fn tracer(label: string) -> Middleware {
     return middleware(name: label, run: fn(ctx: Context, next: fn(Context) -> Response) -> Response {
         var res: Response = next(arg0: ctx.withLocal(name: "trace", value: ctx.local(name: "trace") + label + ">"));
         return res.withHeader(name: "x-after", value: res.header(name: "x-after") + "<" + label);
@@ -447,13 +447,13 @@ fn t53() -> void {
 };
 
 fn t54() -> void {
-    var path: str = absolute(path: "request.log.tmp");
+    var path: string = absolute(path: "request.log.tmp");
     if exists(path: path) { removeFile(path: path); }
     var logger: Logger = Logger(name: "t", config: LoggerConfig(sinks: [Sink(kind: SinkKind::File, path: path, formatter: Formatter(style: FormatStyle::Compact, showTimestamp: false))]));
     var s: Server = build(app: App(routes: [Route.get(path: "/ping", handler: okText)], middleware: [requestLogger(logger: logger)]));
     get(server: s, target: "/ping");
     get(server: s, target: "/nope");
-    var text: str = readText(path: path);
+    var text: string = readText(path: path);
     removeFile(path: path);
     assertStringContains(actual: text, needle: "GET /ping 200");
     assertStringContains(actual: text, needle: "GET /nope 404");
@@ -497,14 +497,14 @@ fn t57() -> void {
 };
 
 fn t58() -> void {
-    var raw: str = "POST /u?x=1 HTTP/1.1" + crlf() + "Host: h" + crlf() + "X-A: 1" + crlf() + crlf() + "{\"a\":1}";
+    var raw: string = "POST /u?x=1 HTTP/1.1" + crlf() + "Host: h" + crlf() + "X-A: 1" + crlf() + crlf() + "{\"a\":1}";
     var req: Request = parseHttpRequest(raw: raw).unwrap();
     assertEqualStr(actual: req.path, expected: "/u");
     assertEqualStr(actual: req.rawQuery, expected: "x=1");
     assertEqualStr(actual: req.headers.getOr(key: "x-a", fallback: ""), expected: "1");
     assertEqualStr(actual: req.body, expected: "{\"a\":1}");
     assertTrue(actual: parseHttpRequest(raw: "garbage" + crlf() + crlf()).isErr());
-    var wire: str = serializeResponse(response: Response.text(value: "hi", status: 201).withCookie(cookie: Cookie(name: "a", value: "1")));
+    var wire: string = serializeResponse(response: Response.text(value: "hi", status: 201).withCookie(cookie: Cookie(name: "a", value: "1")));
     assertStringContains(actual: wire, needle: "HTTP/1.1 201 Created");
     assertStringContains(actual: wire, needle: "set-cookie: a=1");
     assertTrue(actual: wire.endsWith(suffix: crlf() + crlf() + "hi"));
@@ -517,13 +517,13 @@ fn t59() -> void {
 };
 
 fn tLogErrors() -> void {
-    var path: str = absolute(path: "errors.log.tmp");
+    var path: string = absolute(path: "errors.log.tmp");
     if exists(path: path) { removeFile(path: path); }
     var logger: Logger = Logger(name: "t", config: LoggerConfig(sinks: [Sink(kind: SinkKind::File, path: path, formatter: Formatter(style: FormatStyle::Compact, showTimestamp: false))]));
     var s: Server = build(app: App(routes: [Route.get(path: "/boom", handler: fn(ctx: Context) -> Response { var z: int = 0; return Response.text(value: (1 / z).toString()); }), Route.get(path: "/nf", handler: okText)], config: AppConfig(logErrors: true, logger: logger)));
     get(server: s, target: "/boom");
     get(server: s, target: "/missing");
-    var text: str = readText(path: path);
+    var text: string = readText(path: path);
     removeFile(path: path);
     assertStringContains(actual: text, needle: "request failed");
     assertStringContains(actual: text, needle: "zero");

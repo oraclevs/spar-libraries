@@ -27,12 +27,12 @@ for package in tester spar-log spar-args spar-web spar-tcp spar-http-server; do
     git -C "$checkout" switch --quiet --orphan "$branch"
   fi
   git -C "$checkout" clean -qfdx
-  tar -C "$root/packages/$package" --exclude=target --exclude=dist --exclude=spar.package.lock.spar --exclude='*.key' -cf - . | tar -C "$checkout" -xf -
+  tar -C "$root/packages/$package" --exclude=target --exclude=dist --exclude=SparLock.spar --exclude='*.key' -cf - . | tar -C "$checkout" -xf -
   cp "$root/LICENSE" "$checkout/LICENSE"
   cat >> "$checkout/.gitignore" <<'IGNORE'
 /target/
 /dist/
-/spar.package.lock.spar
+/SparLock.spar
 *.key
 IGNORE
   if [ "$package" = spar-tcp ]; then
@@ -43,8 +43,8 @@ IGNORE
     done
     sed -i 's@../../sdk/spar-native@sdk/spar-native@' "$checkout/Cargo.toml"
   fi
-  if [ -f "$checkout/spar.package.spar" ]; then
-    sed -i -E 's@path:\.\./(tester|spar-log|spar-args|spar-web|spar-tcp|spar-http-server)@github:oraclevs/spar-libraries#\1@g' "$checkout/spar.package.spar"
+  if [ -f "$checkout/SparManifest.spar" ]; then
+    sed -i -E 's@path:\.\./(tester|spar-log|spar-args|spar-web|spar-tcp|spar-http-server)@github:oraclevs/spar-libraries#\1@g' "$checkout/SparManifest.spar"
   fi
   git -C "$checkout" add -A
   if ! git -C "$checkout" diff --cached --quiet; then

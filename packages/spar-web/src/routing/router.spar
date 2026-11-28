@@ -1,10 +1,10 @@
-import { Context } from "../http/context.spar";
-import { Response } from "../http/response.spar";
-import { HttpMethod, methodName } from "../http/request.spar";
-import { WebError, configError } from "../error/web_error.spar";
-import { Middleware, composeChain } from "../middleware/middleware.spar";
-import { Route, RouteGroup, noHandler } from "./route.spar";
-import { pathSegments, canonicalPath, percentDecode, join, indexIn } from "../internal/utils.spar";
+use mod super::http::context::{ Context };
+use mod super::http::response::{ Response };
+use mod super::http::request::{ HttpMethod, methodName };
+use mod super::error::web_error::{ WebError, configError };
+use mod super::middleware::middleware::{ Middleware, composeChain };
+use mod self::route::{ Route, RouteGroup, noHandler };
+use mod super::internal::utils::{ pathSegments, canonicalPath, percentDecode, join, indexIn };
 
 // segment kinds
 const kindStatic: int = 0;
@@ -15,11 +15,11 @@ const kindWildcard: int = 2;
 // folded around the handler.
 export struct CompiledRoute {
     method: HttpMethod = HttpMethod::Get;
-    pattern: str = "/";
-    shape: str = "/";
-    segments: List<str> = [];
+    pattern: string = "/";
+    shape: string = "/";
+    segments: List<string> = [];
     kinds: List<int> = [];
-    names: List<str> = [];
+    names: List<string> = [];
     handler: fn(Context) -> Response = noHandler;
 };
 
@@ -35,8 +35,8 @@ export enum MatchKind {
 export struct Match {
     kind: MatchKind = MatchKind::NotFound;
     route: CompiledRoute = CompiledRoute();
-    params: Map<str, str> = {};
-    allow: List<str> = [];
+    params: Map<string, string> = {};
+    allow: List<string> = [];
 };
 
 // Static routes live in `exact` (key "METHOD /path") for O(1) lookup.
@@ -44,25 +44,25 @@ export struct Match {
 // at the first differing segment static < ":param" < "*wildcard". Registration
 // order never decides a match. Trailing and repeated slashes are ignored.
 export struct Router {
-    exact: Map<str, CompiledRoute> = {};
-    exactMethods: Map<str, List<str>> = {};
+    exact: Map<string, CompiledRoute> = {};
+    exactMethods: Map<string, List<string>> = {};
     patterns: List<CompiledRoute> = [];
 };
 
 struct Flat {
     method: HttpMethod = HttpMethod::Get;
-    path: str = "/";
+    path: string = "/";
     chain: List<Middleware> = [];
     handler: fn(Context) -> Response = noHandler;
 };
 
-fn joinPaths(prefix: str, path: str) -> str {
+fn joinPaths(prefix: string, path: string) -> string {
     return canonicalPath(path: prefix + "/" + path);
 };
 
-fn flattenGroup(group: RouteGroup, prefix: str, inherited: List<Middleware>, out: List<Flat>) -> List<Flat> {
+fn flattenGroup(group: RouteGroup, prefix: string, inherited: List<Middleware>, out: List<Flat>) -> List<Flat> {
     var mut result: List<Flat> = out;
-    var base: str = joinPaths(prefix: prefix, path: group.prefix);
+    var base: string = joinPaths(prefix: prefix, path: group.prefix);
     var mut layers: List<Middleware> = inherited;
     layers.appendAll(values: group.middleware);
     for route in group.routes {
@@ -77,17 +77,17 @@ fn flattenGroup(group: RouteGroup, prefix: str, inherited: List<Middleware>, out
 };
 
 fn compileOne(flat: Flat) -> Result<CompiledRoute, WebError> {
-    var segs: List<str> = pathSegments(path: flat.path);
-    var mut segments: List<str> = [];
+    var segs: List<string> = pathSegments(path: flat.path);
+    var mut segments: List<string> = [];
     var mut kinds: List<int> = [];
-    var mut names: List<str> = [];
-    var mut shape: List<str> = [];
-    var label: str = methodName(method: flat.method) + " " + flat.path;
+    var mut names: List<string> = [];
+    var mut shape: List<string> = [];
+    var label: string = methodName(method: flat.method) + " " + flat.path;
     var mut i: int = 0;
     while i < segs.length() {
-        var s: str = segs[i];
+        var s: string = segs[i];
         if s.startsWith(prefix: ":") {
-            var name: str = s.substring(start: 1, end: none<int>());
+            var name: string = s.substring(start: 1, end: none<int>());
             if name.isEmpty() {
                 return err<CompiledRoute, WebError>(error: configError(message: "empty parameter name in " + label));
             }
@@ -99,7 +99,7 @@ fn compileOne(flat: Flat) -> Result<CompiledRoute, WebError> {
             names.append(value: name);
             shape.append(value: ":");
         } else if s.startsWith(prefix: "*") {
-            var name: str = s.substring(start: 1, end: none<int>());
+            var name: string = s.substring(start: 1, end: none<int>());
             if name.isEmpty() || i != segs.length() - 1 {
                 return err<CompiledRoute, WebError>(error: configError(message: "wildcard must be named and last in " + label));
             }
@@ -169,8 +169,8 @@ fn buildRouter(routes: List<Route>, groups: List<RouteGroup>) -> Result<Router, 
         flats = flattenGroup(group: group, prefix: "", inherited: [], out: flats);
     }
     var mut router: Router = Router();
-    var mut problems: List<str> = [];
-    var mut seen: Map<str, bool> = {};
+    var mut problems: List<string> = [];
+    var mut seen: Map<string, bool> = {};
     for flat in flats {
         var compiled: Result<CompiledRoute, WebError> = compileOne(flat: flat);
         if compiled.isErr() {
@@ -178,7 +178,7 @@ fn buildRouter(routes: List<Route>, groups: List<RouteGroup>) -> Result<Router, 
             continue;
         }
         var route: CompiledRoute = compiled.unwrap();
-        var key: str = methodName(method: route.method) + " " + route.shape;
+        var key: string = methodName(method: route.method) + " " + route.shape;
         if seen.containsKey(key: key) {
             problems.append(value: "duplicate route " + key);
             continue;
@@ -187,7 +187,7 @@ fn buildRouter(routes: List<Route>, groups: List<RouteGroup>) -> Result<Router, 
         var isStatic: bool = !route.kinds.contains(value: kindParam) && !route.kinds.contains(value: kindWildcard);
         if isStatic {
             router.exact.insert(key: key, value: route);
-            var mut methods: List<str> = router.exactMethods.getOr(key: route.shape, fallback: []);
+            var mut methods: List<string> = router.exactMethods.getOr(key: route.shape, fallback: []);
             methods.append(value: methodName(method: route.method));
             router.exactMethods.insert(key: route.shape, value: methods);
         } else {
@@ -201,37 +201,37 @@ fn buildRouter(routes: List<Route>, groups: List<RouteGroup>) -> Result<Router, 
 };
 
 // Params of `route` for `segs`, or none when the path does not fit.
-fn matchSegments(route: CompiledRoute, segs: List<str>) -> Option<Map<str, str>> {
+fn matchSegments(route: CompiledRoute, segs: List<string>) -> Option<Map<string, string>> {
     var n: int = route.kinds.length();
     var hasWildcard: bool = n > 0 && route.kinds[n - 1] == kindWildcard;
     if hasWildcard {
         if segs.length() < n {
-            return none<Map<str, str>>();
+            return none<Map<string, string>>();
         }
     } else if segs.length() != n {
-        return none<Map<str, str>>();
+        return none<Map<string, string>>();
     }
-    var mut params: Map<str, str> = {};
+    var mut params: Map<string, string> = {};
     var mut i: int = 0;
     while i < n {
         var kind: int = route.kinds[i];
         if kind == kindStatic {
             if segs[i] != route.segments[i] {
-                return none<Map<str, str>>();
+                return none<Map<string, string>>();
             }
         } else if kind == kindParam {
             params.insert(key: route.names[i], value: percentDecode(value: segs[i], plusAsSpace: false));
         } else {
-            var rest: List<str> = segs.skip(count: i);
+            var rest: List<string> = segs.skip(count: i);
             params.insert(key: route.names[i], value: percentDecode(value: join(values: rest, separator: "/"), plusAsSpace: false));
         }
         i = i + 1;
     }
-    return some<Map<str, str>>(value: params);
+    return some<Map<string, string>>(value: params);
 };
 
-fn addUnique(list: List<str>, value: str) -> List<str> {
-    var mut out: List<str> = list;
+fn addUnique(list: List<string>, value: string) -> List<string> {
+    var mut out: List<string> = list;
     if !out.contains(value: value) {
         out.append(value: value);
     }
@@ -239,10 +239,10 @@ fn addUnique(list: List<str>, value: str) -> List<str> {
 };
 
 // Finds the route for a method and path. HEAD falls back to GET.
-fn matchRoute(router: Router, method: HttpMethod, path: str) -> Match {
-    var segs: List<str> = pathSegments(path: path);
-    var canon: str = canonicalPath(path: path);
-    var mut names: List<str> = [methodName(method: method)];
+fn matchRoute(router: Router, method: HttpMethod, path: string) -> Match {
+    var segs: List<string> = pathSegments(path: path);
+    var canon: string = canonicalPath(path: path);
+    var mut names: List<string> = [methodName(method: method)];
     if method == HttpMethod::Head {
         names.append(value: "GET");
     }
@@ -253,14 +253,14 @@ fn matchRoute(router: Router, method: HttpMethod, path: str) -> Match {
         }
         for route in router.patterns {
             if methodName(method: route.method) == name {
-                var params: Option<Map<str, str>> = matchSegments(route: route, segs: segs);
+                var params: Option<Map<string, string>> = matchSegments(route: route, segs: segs);
                 if params.isSome() {
                     return Match(kind: MatchKind::Found, route: route, params: params.unwrap());
                 }
             }
         }
     }
-    var mut allow: List<str> = router.exactMethods.getOr(key: canon, fallback: []);
+    var mut allow: List<string> = router.exactMethods.getOr(key: canon, fallback: []);
     for route in router.patterns {
         if matchSegments(route: route, segs: segs).isSome() {
             allow = addUnique(list: allow, value: methodName(method: route.method));

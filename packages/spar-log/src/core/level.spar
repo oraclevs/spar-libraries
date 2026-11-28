@@ -24,7 +24,7 @@ fn levelRank(level: LogLevel) -> int {
 };
 
 // Lower-case name: "info".
-fn levelName(level: LogLevel) -> str {
+fn levelName(level: LogLevel) -> string {
     if level == LogLevel::Trace {
         return "trace";
     } else if level == LogLevel::Debug {

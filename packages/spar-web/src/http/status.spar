@@ -20,7 +20,7 @@ export const statusUnprocessableEntity: int = 422;
 export const statusInternalServerError: int = 500;
 export const statusNotImplemented: int = 501;
 
-fn reasonPhrase(code: int) -> str {
+fn reasonPhrase(code: int) -> string {
     if code == 200 { return "OK"; }
     if code == 201 { return "Created"; }
     if code == 202 { return "Accepted"; }

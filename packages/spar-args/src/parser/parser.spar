@@ -1,14 +1,14 @@
-import { Cli } from "../config/cli.spar";
-import { SubCommand } from "../config/command.spar";
-import { ArgOption } from "../config/option.spar";
-import { Flag, FlagAction } from "../config/flag.spar";
-import { Positional } from "../config/positional.spar";
-import { ValueSpec } from "../config/value_spec.spar";
-import { ArgMatch } from "../result/match.spar";
-import { Matches } from "../result/matches.spar";
-import { ParseError } from "../result/parse_error.spar";
-import { Token, TokenKind } from "../internal/token.spar";
-import {
+use mod super::config::cli::{ Cli };
+use mod super::config::command::{ SubCommand };
+use mod super::config::option::{ ArgOption };
+use mod super::config::flag::{ Flag, FlagAction };
+use mod super::config::positional::{ Positional };
+use mod super::config::value_spec::{ ValueSpec };
+use mod super::result::arg_match::{ ArgMatch };
+use mod super::result::matches::{ Matches };
+use mod super::result::parse_error::{ ParseError };
+use mod super::internal::token::{ Token, TokenKind };
+use mod super::internal::arg_spec::{
     Scope,
     buildScope,
     findChild,
@@ -18,19 +18,19 @@ import {
     findShortFlag,
     longSpellings,
     commandSpellings
-} from "../internal/arg_spec.spar";
-import {
+};
+use mod super::internal::text::{
     charAt,
     dropPrefix,
     sameText,
     closest
-} from "../internal/text.spar";
-import { helpEnabled, versionEnabled } from "../help/renderer.spar";
-import { positionalLabel } from "../help/usage.spar";
-import { normalize } from "./normalize.spar";
-import { convertValues } from "./convert.spar";
-import { checkCli, finalize } from "./validate.spar";
-import {
+};
+use mod super::help::renderer::{ helpEnabled, versionEnabled };
+use mod super::help::usage::{ positionalLabel };
+use mod self::normalize::{ normalize };
+use mod self::convert::{ convertValues };
+use mod self::validate::{ checkCli, finalize };
+use mod self::errors::{
     unknownArgument,
     unknownCommand,
     missingValue,
@@ -41,15 +41,15 @@ import {
     invalidConfiguration,
     helpRequested,
     versionRequested
-} from "./errors.spar";
-import pkg { args, exit } from "std/process";
-import pkg { eprintln } from "std/io";
+};
+use pkg std::process::{ args, exit };
+use pkg std::io::{ eprintln };
 
 struct ParseState {
-    path: List<str> = [];
+    path: List<string> = [];
     scope: Scope;
     matches: Matches = Matches();
-    words: List<str> = [];
+    words: List<string> = [];
     pastDoubleDash: bool = false;
 };
 
@@ -60,7 +60,7 @@ struct Step {
 };
 
 struct Taken {
-    values: List<str>;
+    values: List<string>;
     next: int;
 };
 
@@ -72,7 +72,7 @@ fn stepErr(error: ParseError) -> Result<Step, ParseError> {
     return err<Step, ParseError>(error: error);
 };
 
-fn entryFor(state: ParseState, name: str) -> ArgMatch {
+fn entryFor(state: ParseState, name: string) -> ArgMatch {
     var existing: Option<ArgMatch> = state.matches.args.get(key: name);
     if existing.isSome() {
         return existing.unwrap();
@@ -80,7 +80,7 @@ fn entryFor(state: ParseState, name: str) -> ArgMatch {
     return ArgMatch(name: name);
 };
 
-fn warn(state: ParseState, spelled: str, deprecated: str) -> ParseState {
+fn warn(state: ParseState, spelled: string, deprecated: string) -> ParseState {
     var mut next: ParseState = state;
     if deprecated != "" {
         next.matches.warnings.append(
@@ -90,7 +90,7 @@ fn warn(state: ParseState, spelled: str, deprecated: str) -> ParseState {
     return next;
 };
 
-fn applyFlag(state: ParseState, flag: Flag, spelled: str) -> ParseState {
+fn applyFlag(state: ParseState, flag: Flag, spelled: string) -> ParseState {
     var mut entry: ArgMatch = entryFor(state: state, name: flag.name);
     entry.occurrences = entry.occurrences + 1;
     entry.explicit = true;
@@ -114,8 +114,8 @@ fn applyOption(
     cli: Cli,
     state: ParseState,
     option: ArgOption,
-    values: List<str>,
-    spelled: str,
+    values: List<string>,
+    spelled: string,
 ) -> Result<ParseState, ParseError> {
     var mut entry: ArgMatch = entryFor(state: state, name: option.name);
     if entry.explicit && !option.repeatable {
@@ -155,8 +155,8 @@ fn takeValues(
     cli: Cli,
     state: ParseState,
     option: ArgOption,
-    spelled: str,
-    attached: Option<str>,
+    spelled: string,
+    attached: Option<string>,
     tokens: List<Token>,
     start: int,
 ) -> Result<Taken, ParseError> {
@@ -166,11 +166,11 @@ fn takeValues(
         vmin = 1;
     }
     var vmax: int = spec.maxValues;
-    var mut values: List<str> = [];
+    var mut values: List<string> = [];
     var mut next: int = start;
     var mut taken: int = 0;
     if attached.isSome() {
-        var converted: Result<List<str>, ParseError> = convertValues(
+        var converted: Result<List<string>, ParseError> = convertValues(
             cli: cli,
             path: state.path,
             raw: attached.unwrap(),
@@ -199,7 +199,7 @@ fn takeValues(
         && (attached.isNone() || taken < vmin)
         && next < tokens.length()
         && acceptsAsValue(token: tokens[next], spec: spec) {
-        var converted: Result<List<str>, ParseError> = convertValues(
+        var converted: Result<List<string>, ParseError> = convertValues(
             cli: cli,
             path: state.path,
             raw: tokens[next].raw,
@@ -233,8 +233,8 @@ fn consumeOption(
     cli: Cli,
     state: ParseState,
     option: ArgOption,
-    spelled: str,
-    attached: Option<str>,
+    spelled: string,
+    attached: Option<string>,
     tokens: List<Token>,
     start: int,
 ) -> Result<Step, ParseError> {
@@ -263,7 +263,7 @@ fn consumeOption(
     return stepOk(state: applied.unwrap(), next: taken.unwrap().next);
 };
 
-fn recordUnknown(state: ParseState, raw: str) -> ParseState {
+fn recordUnknown(state: ParseState, raw: string) -> ParseState {
     var mut next: ParseState = state;
     next.matches.unknown.append(value: raw);
     return next;
@@ -276,9 +276,9 @@ fn handleLong(
     index: int,
 ) -> Result<Step, ParseError> {
     var token: Token = tokens[index];
-    var name: str = token.name;
+    var name: string = token.name;
     var caseSensitive: bool = cli.settings.caseSensitive;
-    var spelled: str = "--${name}";
+    var spelled: string = "--${name}";
     var option: Option<ArgOption> = findLongOption(
         scope: state.scope,
         name: name,
@@ -341,11 +341,11 @@ fn handleLong(
             next: index + 1,
         );
     }
-    var near: str = closest(
+    var near: string = closest(
         name: name,
         candidates: longSpellings(scope: state.scope),
     );
-    var mut suggestion: str = "";
+    var mut suggestion: string = "";
     if near != "" {
         suggestion = "--${near}";
     }
@@ -364,7 +364,7 @@ fn handleShort(
     index: int,
 ) -> Result<Step, ParseError> {
     var token: Token = tokens[index];
-    var cluster: str = token.name;
+    var cluster: string = token.name;
     var mut current: ParseState = state;
     var mut next: int = index + 1;
     if !cli.settings.allowCombinedShortFlags && cluster.length() > 1 {
@@ -383,8 +383,8 @@ fn handleShort(
     }
     var mut j: int = 0;
     while j < cluster.length() {
-        var letter: str = charAt(text: cluster, index: j);
-        var spelled: str = "-${letter}";
+        var letter: string = charAt(text: cluster, index: j);
+        var spelled: string = "-${letter}";
         var flag: Option<Flag> = findShortFlag(
             scope: current.scope,
             letter: letter,
@@ -403,9 +403,9 @@ fn handleShort(
             letter: letter,
         );
         if option.isSome() {
-            var mut attached: Option<str> = none();
+            var mut attached: Option<string> = none();
             if j + 1 < cluster.length() {
-                var mut rest: str = dropPrefix(text: cluster, count: j + 1);
+                var mut rest: string = dropPrefix(text: cluster, count: j + 1);
                 if rest.startsWith(prefix: "=")
                     && cli.settings.allowLongEquals {
                     rest = dropPrefix(text: rest, count: 1);
@@ -452,7 +452,7 @@ fn handleShort(
 
 fn descend(cli: Cli, state: ParseState, sub: SubCommand) -> ParseState {
     var mut next: ParseState = state;
-    var mut path: List<str> = state.path;
+    var mut path: List<string> = state.path;
     path.append(value: sub.name);
     next.path = path;
     next.scope = buildScope(cli: cli, path: path);
@@ -490,7 +490,7 @@ fn handleWord(
                     raw: token.raw,
                 ));
             }
-            var near: str = closest(
+            var near: string = closest(
                 name: token.raw,
                 candidates: commandSpellings(scope: state.scope),
             );
@@ -532,7 +532,7 @@ fn assignPositionals(
 ) -> Result<ParseState, ParseError> {
     var mut current: ParseState = state;
     var positionals: List<Positional> = state.scope.positionals;
-    var words: List<str> = state.words;
+    var words: List<string> = state.words;
     var mut used: int = 0;
     var mut p: int = 0;
     while p < positionals.length() && used < words.length() {
@@ -555,7 +555,7 @@ fn assignPositionals(
         if vmin < 1 {
             vmin = 1;
         }
-        var spelled: str = positionalLabel(positional: positional);
+        var spelled: string = positionalLabel(positional: positional);
         if take < vmin {
             return err<ParseState, ParseError>(error: tooFewValues(
                 cli: cli,
@@ -568,7 +568,7 @@ fn assignPositionals(
         var mut entry: ArgMatch = ArgMatch(name: positional.name);
         var mut k: int = 0;
         while k < take {
-            var converted: Result<List<str>, ParseError> = convertValues(
+            var converted: Result<List<string>, ParseError> = convertValues(
                 cli: cli,
                 path: state.path,
                 raw: words[used + k],
@@ -609,8 +609,8 @@ fn assignPositionals(
 // Parses `argv` (the program arguments, without the program name).
 // HelpRequested and VersionRequested come back as errors for which
 // isFailure() is false.
-fn parse(cli: Cli, argv: List<str>) -> Result<Matches, ParseError> {
-    var problems: List<str> = checkCli(cli: cli);
+fn parse(cli: Cli, argv: List<string>) -> Result<Matches, ParseError> {
+    var problems: List<string> = checkCli(cli: cli);
     if problems.length() > 0 {
         return err<Matches, ParseError>(error: invalidConfiguration(
             problems: problems,

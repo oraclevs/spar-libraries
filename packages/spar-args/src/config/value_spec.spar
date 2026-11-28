@@ -17,7 +17,7 @@ export enum ValueCollection {
 export struct ValueSpec {
     kind: ValueKind = ValueKind::String;
     collection: ValueCollection = ValueCollection::Single;
-    delimiter: str = "";
+    delimiter: string = "";
     minValues: int = 1;
     maxValues: int = 1;
     allowHyphenValue: bool = false;

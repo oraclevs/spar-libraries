@@ -8,16 +8,16 @@ export enum FlagAction {
 // SetTrue reads false when absent, SetFalse reads true when absent, and
 // Count counts occurrences.
 export struct Flag {
-    name: str;
-    short: str = "";
-    long: str = "";
-    aliases: List<str> = [];
-    help: str = "";
-    longHelp: str = "";
+    name: string;
+    short: string = "";
+    long: string = "";
+    aliases: List<string> = [];
+    help: string = "";
+    longHelp: string = "";
     action: FlagAction = FlagAction::SetTrue;
-    requires: List<str> = [];
-    conflictsWith: List<str> = [];
+    requires: List<string> = [];
+    conflictsWith: List<string> = [];
     hidden: bool = false;
     global: bool = false;
-    deprecated: str = "";
+    deprecated: string = "";
 };

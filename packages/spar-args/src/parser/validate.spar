@@ -1,29 +1,29 @@
-import { Cli } from "../config/cli.spar";
-import { SubCommand } from "../config/command.spar";
-import { ArgOption } from "../config/option.spar";
-import { Flag, FlagAction } from "../config/flag.spar";
-import { Positional } from "../config/positional.spar";
-import { ArgGroup } from "../config/group.spar";
-import { ArgMatch } from "../result/match.spar";
-import { Matches } from "../result/matches.spar";
-import { ParseError } from "../result/parse_error.spar";
-import {
+use mod super::config::cli::{ Cli };
+use mod super::config::command::{ SubCommand };
+use mod super::config::option::{ ArgOption };
+use mod super::config::flag::{ Flag, FlagAction };
+use mod super::config::positional::{ Positional };
+use mod super::config::group::{ ArgGroup };
+use mod super::result::arg_match::{ ArgMatch };
+use mod super::result::matches::{ Matches };
+use mod super::result::parse_error::{ ParseError };
+use mod super::internal::arg_spec::{
     Scope,
     buildScope,
     findCommand,
     prefixOf
-} from "../internal/arg_spec.spar";
-import { listContains, sameList } from "../internal/text.spar";
-import { optionValueName, positionalLabel } from "../help/usage.spar";
-import {
+};
+use mod super::internal::text::{ listContains, sameList };
+use mod super::help::usage::{ optionValueName, positionalLabel };
+use mod self::errors::{
     missingRequired,
     conflict,
     missingRequirement,
     groupViolation
-} from "./errors.spar";
+};
 
-fn argNames(scope: Scope) -> List<str> {
-    var mut names: List<str> = [];
+fn argNames(scope: Scope) -> List<string> {
+    var mut names: List<string> = [];
     for option in scope.options {
         names.append(value: option.name);
     }
@@ -36,14 +36,14 @@ fn argNames(scope: Scope) -> List<str> {
     return names;
 };
 
-fn spelledOption(option: ArgOption) -> str {
+fn spelledOption(option: ArgOption) -> string {
     if option.long != "" {
         return "--${option.long}";
     }
     return "-${option.short}";
 };
 
-fn spelledFlag(flag: Flag) -> str {
+fn spelledFlag(flag: Flag) -> string {
     if flag.long != "" {
         return "--${flag.long}";
     }
@@ -51,7 +51,7 @@ fn spelledFlag(flag: Flag) -> str {
 };
 
 // How an argument is written in messages: --output, -v or <NAME>.
-fn labelFor(scope: Scope, name: str) -> str {
+fn labelFor(scope: Scope, name: string) -> string {
     for option in scope.options {
         if option.name == name {
             return spelledOption(option: option);
@@ -70,10 +70,10 @@ fn labelFor(scope: Scope, name: str) -> str {
     return name;
 };
 
-fn levelProblems(label: str, scope: Scope) -> List<str> {
-    var mut problems: List<str> = [];
-    var names: List<str> = argNames(scope: scope);
-    var mut seen: List<str> = [];
+fn levelProblems(label: string, scope: Scope) -> List<string> {
+    var mut problems: List<string> = [];
+    var names: List<string> = argNames(scope: scope);
+    var mut seen: List<string> = [];
     for name in names {
         if name == "" {
             problems.append(value: "${label}: an argument has an empty name");
@@ -172,13 +172,13 @@ fn levelProblems(label: str, scope: Scope) -> List<str> {
     return problems;
 };
 
-fn joinPath(path: List<str>) -> str {
+fn joinPath(path: List<string>) -> string {
     return path.join(separator: " ");
 };
 
 // Mistakes in the CLI definition itself. Empty means it is usable.
-fn checkCli(cli: Cli) -> List<str> {
-    var mut problems: List<str> = [];
+fn checkCli(cli: Cli) -> List<string> {
+    var mut problems: List<string> = [];
     if cli.name.trim() == "" {
         problems.append(value: "the CLI has no name");
     }
@@ -188,14 +188,14 @@ fn checkCli(cli: Cli) -> List<str> {
     ) {
         problems.append(value: problem);
     }
-    var mut seenPaths: List<str> = [];
+    var mut seenPaths: List<string> = [];
     for sub in cli.commands {
-        var mut full: List<str> = [];
+        var mut full: List<string> = [];
         for part in sub.path {
             full.append(value: part);
         }
         full.append(value: sub.name);
-        var label: str = "command '${joinPath(path: full)}'";
+        var label: string = "command '${joinPath(path: full)}'";
         if sub.name.trim() == "" {
             problems.append(value: "a command has an empty name");
             continue;
@@ -204,7 +204,7 @@ fn checkCli(cli: Cli) -> List<str> {
             && findCommand(cli: cli, path: sub.path).isNone() {
             problems.append(value: "${label}: parent command is not defined");
         }
-        var key: str = joinPath(path: full);
+        var key: string = joinPath(path: full);
         if listContains(items: seenPaths, wanted: key, caseSensitive: true) {
             problems.append(value: "${label} is defined more than once");
         }
@@ -219,7 +219,7 @@ fn checkCli(cli: Cli) -> List<str> {
     return problems;
 };
 
-fn present(matches: Matches, name: str) -> bool {
+fn present(matches: Matches, name: string) -> bool {
     return matches.given(name: name);
 };
 
@@ -244,7 +244,7 @@ fn finalizeFlags(scope: Scope, matches: Matches) -> Matches {
                 ),
             );
         } else if existing.isNone() {
-            var mut off: str = "false";
+            var mut off: string = "false";
             if flag.action == FlagAction::SetFalse {
                 off = "true";
             }
@@ -257,7 +257,7 @@ fn finalizeFlags(scope: Scope, matches: Matches) -> Matches {
     return result;
 };
 
-fn withDefault(matches: Matches, name: str, defaults: List<str>) -> Matches {
+fn withDefault(matches: Matches, name: string, defaults: List<string>) -> Matches {
     var mut result: Matches = matches;
     if defaults.length() == 0 || result.given(name: name) {
         return result;
@@ -269,14 +269,14 @@ fn withDefault(matches: Matches, name: str, defaults: List<str>) -> Matches {
     return result;
 };
 
-fn missingLabels(scope: Scope, matches: Matches) -> List<str> {
-    var mut labels: List<str> = [];
+fn missingLabels(scope: Scope, matches: Matches) -> List<string> {
+    var mut labels: List<string> = [];
     for option in scope.options {
         if option.required
             && !present(matches: matches, name: option.name)
             && option.defaultValues.length() == 0 {
-            var spelling: str = spelledOption(option: option);
-            var valueName: str = optionValueName(option: option);
+            var spelling: string = spelledOption(option: option);
+            var valueName: string = optionValueName(option: option);
             labels.append(value: "${spelling} <${valueName}>");
         }
     }
@@ -294,14 +294,14 @@ fn checkLinks(
     cli: Cli,
     scope: Scope,
     matches: Matches,
-    name: str,
-    requires: List<str>,
-    conflictsWith: List<str>,
+    name: string,
+    requires: List<string>,
+    conflictsWith: List<string>,
 ) -> Option<ParseError> {
     if !present(matches: matches, name: name) {
         return none();
     }
-    var label: str = labelFor(scope: scope, name: name);
+    var label: string = labelFor(scope: scope, name: name);
     for other in conflictsWith {
         if present(matches: matches, name: other) {
             return some(value: conflict(
@@ -332,14 +332,14 @@ fn checkGroup(
     group: ArgGroup,
 ) -> Option<ParseError> {
     var mut used: int = 0;
-    var mut labels: List<str> = [];
+    var mut labels: List<string> = [];
     for member in group.members {
         labels.append(value: labelFor(scope: scope, name: member));
         if present(matches: matches, name: member) {
             used = used + 1;
         }
     }
-    var listed: str = labels.join(separator: ", ");
+    var listed: string = labels.join(separator: ", ");
     var mut least: int = group.minPresent;
     if group.required && least < 1 {
         least = 1;
@@ -396,7 +396,7 @@ fn finalize(
             return err<Matches, ParseError>(error: failure.unwrap());
         }
     }
-    var missing: List<str> = missingLabels(scope: scope, matches: matches);
+    var missing: List<string> = missingLabels(scope: scope, matches: matches);
     if missing.length() > 0 {
         return err<Matches, ParseError>(error: missingRequired(
             cli: cli,

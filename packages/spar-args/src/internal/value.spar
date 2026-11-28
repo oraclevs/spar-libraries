@@ -1,9 +1,9 @@
-import { ValueKind } from "../config/value_spec.spar";
-import { charAt, dropPrefix, isDigit } from "./text.spar";
-import pkg { parse } from "std/json";
+use mod super::config::value_spec::{ ValueKind };
+use mod self::text::{ charAt, dropPrefix, isDigit };
+use pkg std::json::{ parse };
 
-fn toInt(text: str) -> Option<int> {
-    var mut body: str = text.trim();
+fn toInt(text: string) -> Option<int> {
+    var mut body: string = text.trim();
     var mut negative: bool = false;
     if body.startsWith(prefix: "-") {
         negative = true;
@@ -17,7 +17,7 @@ fn toInt(text: str) -> Option<int> {
     var mut total: int = 0;
     var mut i: int = 0;
     while i < body.length() {
-        var ch: str = charAt(text: body, index: i);
+        var ch: string = charAt(text: body, index: i);
         if !isDigit(ch: ch) {
             return none();
         }
@@ -32,8 +32,8 @@ fn toInt(text: str) -> Option<int> {
     return some(value: total);
 };
 
-fn toFloat(text: str) -> Option<float> {
-    var mut body: str = text.trim();
+fn toFloat(text: string) -> Option<float> {
+    var mut body: string = text.trim();
     if body.startsWith(prefix: "+") {
         body = dropPrefix(text: body, count: 1);
     }
@@ -52,8 +52,8 @@ fn toFloat(text: str) -> Option<float> {
     }
 };
 
-fn toBool(text: str) -> Option<bool> {
-    var word: str = text.trim().lower();
+fn toBool(text: string) -> Option<bool> {
+    var word: string = text.trim().lower();
     if word == "true" || word == "yes" || word == "on" || word == "1" {
         return some(value: true);
     }
@@ -63,7 +63,7 @@ fn toBool(text: str) -> Option<bool> {
     return none();
 };
 
-fn kindName(kind: ValueKind) -> str {
+fn kindName(kind: ValueKind) -> string {
     if kind == ValueKind::Int {
         return "integer";
     }
@@ -78,7 +78,7 @@ fn kindName(kind: ValueKind) -> str {
 
 // Checks `text` against `kind`. Returns the canonical spelling to store:
 // booleans become "true"/"false" and numbers are re-printed.
-fn canonicalize(text: str, kind: ValueKind) -> Option<str> {
+fn canonicalize(text: string, kind: ValueKind) -> Option<string> {
     if kind == ValueKind::Int {
         var parsed: Option<int> = toInt(text: text);
         if parsed.isNone() {

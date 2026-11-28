@@ -1,20 +1,20 @@
-import pkg { nowMillis, elapsedMillis } from "std/time";
-import { Test } from "./test.spar";
-import { TestSuite } from "./suite.spar";
-import { RunOptions } from "./options.spar";
-import { selectSuites } from "./filter.spar";
-import { failureFrom } from "./context.spar";
-import { Failure } from "../result/failure.spar";
-import { TestResult, TestStatus } from "../result/test_result.spar";
-import { SuiteResult, addTestResult } from "../result/suite_result.spar";
-import { RunResult, addSuiteResult, isSuccess } from "../result/run_result.spar";
-import { Reporter } from "../reporter/reporter.spar";
+use pkg std::time::{ nowMillis, elapsedMillis };
+use mod self::test::{ Test };
+use mod self::suite::{ TestSuite };
+use mod self::options::{ RunOptions };
+use mod self::filter::{ selectSuites };
+use mod self::context::{ failureFrom };
+use mod super::result::failure::{ Failure };
+use mod super::result::test_result::{ TestResult, TestStatus };
+use mod super::result::suite_result::{ SuiteResult, addTestResult };
+use mod super::result::run_result::{ RunResult, addSuiteResult, isSuccess };
+use mod super::reporter::reporter::{ Reporter };
 
 // Runs `body` and returns what went wrong, as at most one Failure: an
 // assertion stops its test at the first failure, and any other runtime error
 // that try/catch can recover (division by zero, unwrapping none, ...) becomes
 // an "error" failure. `panic` cannot be recovered and ends the whole process.
-fn guarded(body: fn() -> void, label: str) -> List<Failure> {
+fn guarded(body: fn() -> void, label: string) -> List<Failure> {
     var mut failures: List<Failure> = [];
     try {
         body();
@@ -24,7 +24,7 @@ fn guarded(body: fn() -> void, label: str) -> List<Failure> {
     return failures;
 };
 
-fn named(failures: List<Failure>, testName: str) -> List<Failure> {
+fn named(failures: List<Failure>, testName: string) -> List<Failure> {
     var mut out: List<Failure> = [];
     for failure in failures {
         var mut copy: Failure = failure;

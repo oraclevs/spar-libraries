@@ -1,0 +1,7 @@
+var sparConfig: Record = {
+    name: "http-server";
+    version: "0.1.0";
+    kind: "library";
+    entry: "src/lib.spar";
+    dependencies: { tcp: "path:../spar-tcp"; };
+};

@@ -1,21 +1,21 @@
-import { Cli } from "../config/cli.spar";
-import { ArgOption } from "../config/option.spar";
-import { Positional } from "../config/positional.spar";
-import { SubCommand } from "../config/command.spar";
-import { Scope, buildScope, findCommand } from "../internal/arg_spec.spar";
+use mod super::config::cli::{ Cli };
+use mod super::config::option::{ ArgOption };
+use mod super::config::positional::{ Positional };
+use mod super::config::command::{ SubCommand };
+use mod super::internal::arg_spec::{ Scope, buildScope, findCommand };
 
-fn upperName(text: str) -> str {
+fn upperName(text: string) -> string {
     return text.upper();
 };
 
-fn optionValueName(option: ArgOption) -> str {
+fn optionValueName(option: ArgOption) -> string {
     if option.valueName != "" {
         return option.valueName;
     }
     return upperName(text: option.name);
 };
 
-fn positionalValueName(positional: Positional) -> str {
+fn positionalValueName(positional: Positional) -> string {
     if positional.valueName != "" {
         return positional.valueName;
     }
@@ -23,9 +23,9 @@ fn positionalValueName(positional: Positional) -> str {
 };
 
 // <NAME>, [NAME], <NAME>... or [NAME]...
-fn positionalLabel(positional: Positional) -> str {
-    var name: str = positionalValueName(positional: positional);
-    var mut label: str = "[${name}]";
+fn positionalLabel(positional: Positional) -> string {
+    var name: string = positionalValueName(positional: positional);
+    var mut label: string = "[${name}]";
     if positional.required {
         label = "<${name}>";
     }
@@ -35,7 +35,7 @@ fn positionalLabel(positional: Positional) -> str {
     return label;
 };
 
-fn optionSpelling(option: ArgOption) -> str {
+fn optionSpelling(option: ArgOption) -> string {
     if option.long != "" {
         return "--${option.long}";
     }
@@ -43,20 +43,20 @@ fn optionSpelling(option: ArgOption) -> str {
 };
 
 // "spa package add": the program name followed by the subcommand path.
-fn commandLine(cli: Cli, path: List<str>) -> str {
-    var mut text: str = cli.name;
+fn commandLine(cli: Cli, path: List<string>) -> string {
+    var mut text: string = cli.name;
     for part in path {
         text = text + " " + part;
     }
     return text;
 };
 
-fn renderUsage(cli: Cli, path: List<str>) -> str {
+fn renderUsage(cli: Cli, path: List<string>) -> string {
     var scope: Scope = buildScope(cli: cli, path: path);
     if path.length() == 0 && cli.help.usage != "" {
         return "Usage: ${cli.help.usage}";
     }
-    var mut line: str = "Usage: " + commandLine(cli: cli, path: path);
+    var mut line: string = "Usage: " + commandLine(cli: cli, path: path);
     var mut hasOptions: bool = cli.help.enabled && cli.settings.autoHelp;
     if scope.options.length() > 0 || scope.flags.length() > 0 {
         hasOptions = true;
@@ -66,8 +66,8 @@ fn renderUsage(cli: Cli, path: List<str>) -> str {
     }
     for option in scope.options {
         if option.required {
-            var spelling: str = optionSpelling(option: option);
-            var valueName: str = optionValueName(option: option);
+            var spelling: string = optionSpelling(option: option);
+            var valueName: string = optionValueName(option: option);
             line = line + " ${spelling} <${valueName}>";
         }
     }

@@ -1,24 +1,24 @@
-import pkg { Test } from "test/core/test";
-import pkg { TestSuite } from "test/core/suite";
-import pkg { assertTrue, assertFalse } from "test/assertions/basic";
-import pkg { assertEqual, assertEqualStr, assertEqualStrs } from "test/assertions/equality";
-import pkg { assertLength } from "test/assertions/collections";
-import pkg { assertStringContains, assertStartsWith } from "test/assertions/strings";
-import pkg { runMain } from "test/cli/runner";
-import pkg { readText, removeFile, exists } from "std/fs";
-import pkg { split, contains } from "std/text";
-import pkg { green } from "std/terminal";
-import { Logger, checkedLogger } from "../src/core/logger.spar";
-import { LoggerConfig } from "../src/core/config.spar";
-import { validateConfig } from "../src/core/config.spar";
-import { LogLevel, levelRank, levelAtLeast } from "../src/core/level.spar";
-import { LogRecord } from "../src/core/record.spar";
-import { LogField, strField, intField, floatField, boolField } from "../src/core/field.spar";
-import { Sink, memorySink, fileSink, customSink } from "../src/sink/sink.spar";
-import { Formatter, FormatStyle, prettyFormatter, compactFormatter, structuredFormatter, verboseFormatter, formatRecord } from "../src/format/formatter.spar";
+use pkg test::core::test::{ Test };
+use pkg test::core::suite::{ TestSuite };
+use pkg test::assertions::basic::{ assertTrue, assertFalse };
+use pkg test::assertions::equality::{ assertEqual, assertEqualStr, assertEqualStrs };
+use pkg test::assertions::collections::{ assertLength };
+use pkg test::assertions::strings::{ assertStringContains, assertStartsWith };
+use pkg test::cli::runner::{ runMain };
+use pkg std::fs::{ readText, removeFile, exists };
+use pkg std::text::{ split, contains };
+use pkg std::terminal::{ green };
+use mod super::src::core::logger::{ Logger, checkedLogger };
+use mod super::src::core::config::{ LoggerConfig };
+use mod super::src::core::config::{ validateConfig };
+use mod super::src::core::level::{ LogLevel, levelRank, levelAtLeast };
+use mod super::src::core::record::{ LogRecord };
+use mod super::src::core::field::{ LogField, strField, intField, floatField, boolField };
+use mod super::src::sink::sink::{ Sink, memorySink, fileSink, customSink };
+use mod super::src::format::formatter::{ Formatter, FormatStyle, prettyFormatter, compactFormatter, structuredFormatter, verboseFormatter, formatRecord };
 
 // The ANSI escape introducer, taken from the terminal library's own output.
-fn escape() -> str {
+fn escape() -> string {
     return split(value: green(text: "x"), separator: "32m")[0];
 };
 
@@ -38,7 +38,7 @@ fn plain() -> Formatter {
     return Formatter(style: FormatStyle::Pretty, showTimestamp: false);
 };
 
-fn memLogger(level: LogLevel, name: str) -> Logger {
+fn memLogger(level: LogLevel, name: string) -> Logger {
     return Logger(name: name, config: memConfig(level: level, formatter: plain()));
 };
 
@@ -141,25 +141,25 @@ fn structuredFieldsText() -> void {
 
 // ---- formatters
 fn prettyFormat() -> void {
-    var text: str = formatRecord(formatter: plain(), record: sampleRecord());
+    var text: string = formatRecord(formatter: plain(), record: sampleRecord());
     assertEqualStr(actual: text, expected: "INFO  compiler Build completed target=android port=8080");
 };
 
 fn prettyTimestamp() -> void {
-    var text: str = formatRecord(formatter: prettyFormatter(), record: sampleRecord());
+    var text: string = formatRecord(formatter: prettyFormatter(), record: sampleRecord());
     assertStringContains(actual: text, needle: " INFO  compiler Build completed");
     assertEqual(actual: text.length(), expected: 8 + 1 + "INFO  compiler Build completed target=android port=8080".length());
 };
 
 fn compactFormat() -> void {
-    var text: str = formatRecord(formatter: compactFormatter(), record: sampleRecord());
+    var text: string = formatRecord(formatter: compactFormatter(), record: sampleRecord());
     assertEqualStr(actual: text, expected: "INFO compiler: Build completed target=android port=8080");
     var bare: LogRecord = LogRecord(level: LogLevel::Error, message: "Build failed");
     assertEqualStr(actual: formatRecord(formatter: compactFormatter(), record: bare), expected: "ERROR: Build failed");
 };
 
 fn structuredFormat() -> void {
-    var text: str = formatRecord(formatter: structuredFormatter(), record: sampleRecord());
+    var text: string = formatRecord(formatter: structuredFormatter(), record: sampleRecord());
     assertStartsWith(actual: text, prefix: "{\"time\":\"2025-");
     assertStringContains(actual: text, needle: "\"level\":\"info\",\"logger\":\"compiler\",\"message\":\"Build completed\"");
     assertStringContains(actual: text, needle: "\"fields\":{\"target\":\"android\",\"port\":8080}");
@@ -167,18 +167,18 @@ fn structuredFormat() -> void {
 
 fn structuredEscapes() -> void {
     var rec: LogRecord = LogRecord(level: LogLevel::Info, message: "say \"hi\"");
-    var text: str = formatRecord(formatter: Formatter(style: FormatStyle::Structured, showTimestamp: false), record: rec);
+    var text: string = formatRecord(formatter: Formatter(style: FormatStyle::Structured, showTimestamp: false), record: rec);
     assertEqualStr(actual: text, expected: "{\"level\":\"info\",\"message\":\"say \\\"hi\\\"\"}");
 };
 
 fn verboseFormat() -> void {
-    var text: str = formatRecord(formatter: Formatter(style: verboseFormatter().style, showTimestamp: false), record: sampleRecord());
+    var text: string = formatRecord(formatter: Formatter(style: verboseFormatter().style, showTimestamp: false), record: sampleRecord());
     assertEqualStr(actual: text, expected: "info: Build completed\n  --> compiler\n   |\n   = target: android\n   = port: 8080");
 };
 
 fn colorOnOff() -> void {
-    var on: str = formatRecord(formatter: Formatter(showTimestamp: false, color: true), record: sampleRecord());
-    var off: str = formatRecord(formatter: plain(), record: sampleRecord());
+    var on: string = formatRecord(formatter: Formatter(showTimestamp: false, color: true), record: sampleRecord());
+    var off: string = formatRecord(formatter: plain(), record: sampleRecord());
     assertTrue(actual: contains(value: on, needle: escape()));
     assertFalse(actual: contains(value: off, needle: escape()));
     assertStringContains(actual: off, needle: "INFO  compiler");
@@ -232,7 +232,7 @@ fn sinkMinLevel() -> void {
 };
 
 fn multipleSinks() -> void {
-    var path: str = "/tmp/spar_log_multi_test.log";
+    var path: string = "/tmp/spar_log_multi_test.log";
     if exists(path: path) {
         removeFile(path: path);
     }
@@ -249,7 +249,7 @@ fn multipleSinks() -> void {
 };
 
 fn fileAppends() -> void {
-    var path: str = "/tmp/spar_log_append_test.log";
+    var path: string = "/tmp/spar_log_append_test.log";
     if exists(path: path) {
         removeFile(path: path);
     }
@@ -258,7 +258,7 @@ fn fileAppends() -> void {
     first.info(message: "one");
     var mut second: Logger = Logger(config: cfg);
     second.info(message: "two");
-    var text: str = readText(path: path);
+    var text: string = readText(path: path);
     assertFalse(actual: text.length() == 0);
     assertStringContains(actual: text, needle: "one\n");
     assertStringContains(actual: text, needle: "two\n");
@@ -267,13 +267,13 @@ fn fileAppends() -> void {
 };
 
 fn fileNoEscapes() -> void {
-    var path: str = "/tmp/spar_log_color_test.log";
+    var path: string = "/tmp/spar_log_color_test.log";
     if exists(path: path) {
         removeFile(path: path);
     }
     var mut logger: Logger = Logger(config: LoggerConfig(sinks: [fileSink(path: path)]));
     logger.error(message: "bad");
-    var text: str = readText(path: path);
+    var text: string = readText(path: path);
     assertFalse(actual: contains(value: text, needle: escape()));
     assertStringContains(actual: text, needle: "ERROR bad");
     removeFile(path: path);
@@ -297,7 +297,7 @@ fn recordsReachCustomSink() -> void {
     assertEqual(actual: logger.sinkErrors, expected: 0);
 };
 
-fn noopWrite(text: str) -> void {
+fn noopWrite(text: string) -> void {
     return;
 };
 
@@ -317,9 +317,9 @@ fn validation() -> void {
 };
 
 fn checkedBuilds() -> void {
-    var bad: Result<Logger, str> = checkedLogger(name: "x", config: LoggerConfig(sinks: []));
+    var bad: Result<Logger, string> = checkedLogger(name: "x", config: LoggerConfig(sinks: []));
     assertTrue(actual: bad.isErr());
-    var good: Result<Logger, str> = checkedLogger(name: "x", config: LoggerConfig());
+    var good: Result<Logger, string> = checkedLogger(name: "x", config: LoggerConfig());
     assertTrue(actual: good.isOk());
 };
 

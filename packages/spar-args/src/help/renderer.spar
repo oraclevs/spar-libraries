@@ -1,25 +1,25 @@
-import { Cli } from "../config/cli.spar";
-import { ArgOption } from "../config/option.spar";
-import { Flag } from "../config/flag.spar";
-import { Positional } from "../config/positional.spar";
-import { Choice } from "../config/choice.spar";
-import { SubCommand } from "../config/command.spar";
-import { Scope, buildScope, findCommand } from "../internal/arg_spec.spar";
-import { padRight } from "../internal/text.spar";
-import {
+use mod super::config::cli::{ Cli };
+use mod super::config::option::{ ArgOption };
+use mod super::config::flag::{ Flag };
+use mod super::config::positional::{ Positional };
+use mod super::config::choice::{ Choice };
+use mod super::config::command::{ SubCommand };
+use mod super::internal::arg_spec::{ Scope, buildScope, findCommand };
+use mod super::internal::text::{ padRight };
+use mod self::usage::{
     renderUsage,
     optionValueName,
     positionalValueName,
     positionalLabel
-} from "./usage.spar";
-
-struct Row {
-    left: str;
-    right: str = "";
 };
 
-fn visibleChoices(choices: List<Choice>) -> List<str> {
-    var mut out: List<str> = [];
+struct Row {
+    left: string;
+    right: string = "";
+};
+
+fn visibleChoices(choices: List<Choice>) -> List<string> {
+    var mut out: List<string> = [];
     for choice in choices {
         if !choice.hidden {
             out.append(value: choice.value);
@@ -32,24 +32,24 @@ fn visibleChoices(choices: List<Choice>) -> List<str> {
 // deprecation.
 fn notes(
     cli: Cli,
-    help: str,
-    defaults: List<str>,
+    help: string,
+    defaults: List<string>,
     choices: List<Choice>,
-    aliases: List<str>,
-    deprecated: str,
-) -> str {
-    var mut text: str = help;
+    aliases: List<string>,
+    deprecated: string,
+) -> string {
+    var mut text: string = help;
     if cli.help.showDefaults && defaults.length() > 0 {
-        var joined: str = defaults.join(separator: ", ");
+        var joined: string = defaults.join(separator: ", ");
         text = text + " [default: ${joined}]";
     }
-    var shown: List<str> = visibleChoices(choices: choices);
+    var shown: List<string> = visibleChoices(choices: choices);
     if cli.help.showChoices && shown.length() > 0 {
-        var joined: str = shown.join(separator: ", ");
+        var joined: string = shown.join(separator: ", ");
         text = text + " [possible values: ${joined}]";
     }
     if cli.help.showAliases && aliases.length() > 0 {
-        var joined: str = aliases.join(separator: ", ");
+        var joined: string = aliases.join(separator: ", ");
         text = text + " [aliases: ${joined}]";
     }
     if deprecated != "" {
@@ -58,7 +58,7 @@ fn notes(
     return text.trim();
 };
 
-fn spellings(short: str, long: str) -> str {
+fn spellings(short: string, long: string) -> string {
     if short != "" && long != "" {
         return "-${short}, --${long}";
     }
@@ -68,8 +68,8 @@ fn spellings(short: str, long: str) -> str {
     return "    --${long}";
 };
 
-fn longAliasText(aliases: List<str>) -> List<str> {
-    var mut out: List<str> = [];
+fn longAliasText(aliases: List<string>) -> List<string> {
+    var mut out: List<string> = [];
     for alias in aliases {
         out.append(value: "--${alias}");
     }
@@ -77,14 +77,14 @@ fn longAliasText(aliases: List<str>) -> List<str> {
 };
 
 fn optionRow(cli: Cli, option: ArgOption) -> Row {
-    var mut left: str = spellings(short: option.short, long: option.long);
-    var valueName: str = optionValueName(option: option);
+    var mut left: string = spellings(short: option.short, long: option.long);
+    var valueName: string = optionValueName(option: option);
     left = left + " <${valueName}>";
-    var mut text: str = option.help;
+    var mut text: string = option.help;
     if option.longHelp != "" {
         text = option.longHelp;
     }
-    var right: str = notes(
+    var right: string = notes(
         cli: cli,
         help: text,
         defaults: option.defaultValues,
@@ -96,12 +96,12 @@ fn optionRow(cli: Cli, option: ArgOption) -> Row {
 };
 
 fn flagRow(cli: Cli, flag: Flag) -> Row {
-    var left: str = spellings(short: flag.short, long: flag.long);
-    var mut text: str = flag.help;
+    var left: string = spellings(short: flag.short, long: flag.long);
+    var mut text: string = flag.help;
     if flag.longHelp != "" {
         text = flag.longHelp;
     }
-    var right: str = notes(
+    var right: string = notes(
         cli: cli,
         help: text,
         defaults: [],
@@ -113,11 +113,11 @@ fn flagRow(cli: Cli, flag: Flag) -> Row {
 };
 
 fn positionalRow(cli: Cli, positional: Positional) -> Row {
-    var mut text: str = positional.help;
+    var mut text: string = positional.help;
     if positional.longHelp != "" {
         text = positional.longHelp;
     }
-    var right: str = notes(
+    var right: string = notes(
         cli: cli,
         help: text,
         defaults: positional.defaultValues,
@@ -132,7 +132,7 @@ fn positionalRow(cli: Cli, positional: Positional) -> Row {
 };
 
 fn commandRow(cli: Cli, sub: SubCommand) -> Row {
-    var right: str = notes(
+    var right: string = notes(
         cli: cli,
         help: sub.about,
         defaults: [],
@@ -143,7 +143,7 @@ fn commandRow(cli: Cli, sub: SubCommand) -> Row {
     return Row(left: sub.name, right: right);
 };
 
-fn renderRows(title: str, rows: List<Row>) -> str {
+fn renderRows(title: string, rows: List<Row>) -> string {
     if rows.length() == 0 {
         return "";
     }
@@ -153,9 +153,9 @@ fn renderRows(title: str, rows: List<Row>) -> str {
             width = row.left.length();
         }
     }
-    var mut text: str = "${title}:";
+    var mut text: string = "${title}:";
     for row in rows {
-        var mut line: str = "  " + padRight(text: row.left, width: width);
+        var mut line: string = "  " + padRight(text: row.left, width: width);
         if row.right != "" {
             line = line + "  " + row.right;
         }
@@ -168,11 +168,11 @@ fn helpEnabled(cli: Cli) -> bool {
     return cli.help.enabled && cli.settings.autoHelp;
 };
 
-fn versionEnabled(cli: Cli, path: List<str>) -> bool {
+fn versionEnabled(cli: Cli, path: List<string>) -> bool {
     return path.length() == 0 && cli.version != "" && cli.settings.autoVersion;
 };
 
-fn aboutText(cli: Cli, path: List<str>) -> str {
+fn aboutText(cli: Cli, path: List<string>) -> string {
     if path.length() == 0 {
         if cli.longAbout != "" {
             return cli.longAbout;
@@ -189,13 +189,13 @@ fn aboutText(cli: Cli, path: List<str>) -> str {
     return found.unwrap().about;
 };
 
-fn renderHelp(cli: Cli, path: List<str>) -> str {
+fn renderHelp(cli: Cli, path: List<string>) -> string {
     var scope: Scope = buildScope(cli: cli, path: path);
-    var mut sections: List<str> = [];
+    var mut sections: List<string> = [];
     if cli.help.beforeHelp != "" {
         sections.append(value: cli.help.beforeHelp);
     }
-    var about: str = aboutText(cli: cli, path: path);
+    var about: string = aboutText(cli: cli, path: path);
     if about != "" {
         sections.append(value: about);
     }
@@ -231,7 +231,7 @@ fn renderHelp(cli: Cli, path: List<str>) -> str {
         }
     }
     if helpEnabled(cli: cli) {
-        var helpShort: str = cli.help.short;
+        var helpShort: string = cli.help.short;
         optionRows.append(value: Row(
             left: spellings(short: helpShort, long: cli.help.long),
             right: "Print help",
@@ -249,7 +249,7 @@ fn renderHelp(cli: Cli, path: List<str>) -> str {
     if cli.help.afterHelp != "" {
         sections.append(value: cli.help.afterHelp);
     }
-    var mut kept: List<str> = [];
+    var mut kept: List<string> = [];
     for piece in sections {
         if piece != "" {
             kept.append(value: piece);

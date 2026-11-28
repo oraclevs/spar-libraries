@@ -20,8 +20,8 @@ spar add web path:../spar-web
 SPAR has no re-exports; import each name from its file:
 
 ```spar
-import pkg { App } from "web/app/app";
-import pkg { Route } from "web/routing/route";
+use pkg web::app::app::{ App };
+use pkg web::routing::route::{ Route };
 ```
 
 (Inside this repository the examples use relative imports.)
@@ -29,11 +29,11 @@ import pkg { Route } from "web/routing/route";
 ## Hello world
 
 ```spar
-import { Context } from "../src/http/context.spar";
-import { Response } from "../src/http/response.spar";
-import { Route } from "../src/routing/route.spar";
-import { App } from "../src/app/app.spar";
-import { serveStdio } from "../src/transport/stdio.spar";
+use mod super::src::http::context::{ Context };
+use mod super::src::http::response::{ Response };
+use mod super::src::routing::route::{ Route };
+use mod super::src::app::app::{ App };
+use mod super::src::transport::stdio::{ serveStdio };
 
 fn home(ctx: Context) -> Response {
     return Response.text(value: "Hello from SPAR");
@@ -165,7 +165,7 @@ off by default so plain-HTTP development works: **turn it on in production**.
 ## JSON
 
 ```spar
-struct NewUser { name: str = ""; age: int = 0; };
+struct NewUser { name: string = ""; age: int = 0; };
 
 fn createUser(ctx: Context) -> Response {
     var parsed: Result<NewUser, WebError> = jsonBody<NewUser>(ctx: ctx);
@@ -179,7 +179,7 @@ fn createUser(ctx: Context) -> Response {
 `jsonBody<T>` decodes straight into a struct (or list, or `Record`) using `std/json`.
 Malformed JSON is `400 Invalid JSON body`. A wrong type or missing shape is `422` with the
 native message and the field name in `error.metadata`, for example
-`Invalid request body: $.age: expected int, found str (type mismatch)`.
+`Invalid request body: $.age: expected int, found string (type mismatch)`.
 `requireJson<T>(ctx: ctx)` returns `T` and stops the handler on bad input; the framework
 turns that into the same 400/422 response.
 

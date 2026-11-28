@@ -1,8 +1,8 @@
-import { Context } from "../http/context.spar";
-import { Response } from "../http/response.spar";
-import { methodName } from "../http/request.spar";
-import { join } from "../internal/utils.spar";
-import { Middleware, passThrough } from "./middleware.spar";
+use mod super::http::context::{ Context };
+use mod super::http::response::{ Response };
+use mod super::http::request::{ methodName };
+use mod super::internal::utils::{ join };
+use mod self::middleware::{ Middleware, passThrough };
 
 // Cross-origin policy. allowedOrigins may be ["*"] (any origin, no
 // credentials) or an explicit list of origins such as "https://app.example.com".
@@ -10,15 +10,15 @@ import { Middleware, passThrough } from "./middleware.spar";
 // refuse it, and echoing every origin back instead would be a hole.
 // Empty allowedHeaders means "allow whatever the preflight asks for".
 export struct CorsConfig {
-    allowedOrigins: List<str> = ["*"];
-    allowedMethods: List<str> = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
-    allowedHeaders: List<str> = [];
-    exposedHeaders: List<str> = [];
+    allowedOrigins: List<string> = ["*"];
+    allowedMethods: List<string> = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
+    allowedHeaders: List<string> = [];
+    exposedHeaders: List<string> = [];
     allowCredentials: bool = false;
     maxAge: int = 600;
 };
 
-fn corsProblem(config: CorsConfig) -> str {
+fn corsProblem(config: CorsConfig) -> string {
     if config.allowedOrigins.length() == 0 {
         return "cors: allowedOrigins is empty";
     }
@@ -28,12 +28,12 @@ fn corsProblem(config: CorsConfig) -> str {
     return "";
 };
 
-fn originAllowed(config: CorsConfig, origin: str) -> bool {
+fn originAllowed(config: CorsConfig, origin: string) -> bool {
     return config.allowedOrigins.contains(value: "*") || config.allowedOrigins.contains(value: origin);
 };
 
 fn withVaryOrigin(response: Response) -> Response {
-    var existing: str = response.header(name: "vary");
+    var existing: string = response.header(name: "vary");
     if existing.isEmpty() {
         return response.withHeader(name: "vary", value: "Origin");
     }
@@ -43,14 +43,14 @@ fn withVaryOrigin(response: Response) -> Response {
     return response.withHeader(name: "vary", value: existing + ", Origin");
 };
 
-fn allowOriginHeader(config: CorsConfig, origin: str) -> str {
+fn allowOriginHeader(config: CorsConfig, origin: string) -> string {
     if config.allowedOrigins.contains(value: "*") {
         return "*";
     }
     return origin;
 };
 
-fn corsHeaders(config: CorsConfig, origin: str, response: Response) -> Response {
+fn corsHeaders(config: CorsConfig, origin: string, response: Response) -> Response {
     var mut out: Response = response.withHeader(name: "access-control-allow-origin", value: allowOriginHeader(config: config, origin: origin));
     if !config.allowedOrigins.contains(value: "*") {
         out = withVaryOrigin(response: out);
@@ -66,12 +66,12 @@ fn corsHeaders(config: CorsConfig, origin: str, response: Response) -> Response 
 // Requests without an Origin header are not cross-origin and pass untouched.
 // A disallowed origin gets no CORS headers; its preflight gets 403.
 fn cors(config: CorsConfig) -> Middleware {
-    var problem: str = corsProblem(config: config);
+    var problem: string = corsProblem(config: config);
     if !problem.isEmpty() {
         return Middleware(name: "cors", run: passThrough, error: problem);
     }
     var run = fn(ctx: Context, next: fn(Context) -> Response) -> Response {
-        var origin: str = ctx.header(name: "origin");
+        var origin: string = ctx.header(name: "origin");
         if origin.isEmpty() {
             return next(arg0: ctx);
         }
@@ -90,13 +90,13 @@ fn cors(config: CorsConfig) -> Middleware {
             }
             return out;
         }
-        var wanted: str = ctx.header(name: "access-control-request-method").toUpperCase();
+        var wanted: string = ctx.header(name: "access-control-request-method").toUpperCase();
         if !config.allowedMethods.contains(value: wanted) {
             return withVaryOrigin(response: Response.empty(status: 403));
         }
         var mut out: Response = corsHeaders(config: config, origin: origin, response: Response.empty(status: 204));
         out = out.withHeader(name: "access-control-allow-methods", value: join(values: config.allowedMethods, separator: ", "));
-        var requested: str = ctx.header(name: "access-control-request-headers");
+        var requested: string = ctx.header(name: "access-control-request-headers");
         if config.allowedHeaders.length() > 0 {
             out = out.withHeader(name: "access-control-allow-headers", value: join(values: config.allowedHeaders, separator: ", "));
         } else if !requested.isEmpty() {

@@ -1,9 +1,9 @@
-import { Logger } from "../src/core/logger.spar";
-import { LoggerConfig } from "../src/core/config.spar";
-import { LogLevel } from "../src/core/level.spar";
-import { strField, intField, floatField, boolField } from "../src/core/field.spar";
-import { Sink, consoleSink } from "../src/sink/sink.spar";
-import { Formatter, prettyFormatter } from "../src/format/formatter.spar";
+use mod super::src::core::logger::{ Logger };
+use mod super::src::core::config::{ LoggerConfig };
+use mod super::src::core::level::{ LogLevel };
+use mod super::src::core::field::{ strField, intField, floatField, boolField };
+use mod super::src::sink::sink::{ Sink, consoleSink };
+use mod super::src::format::formatter::{ Formatter, prettyFormatter };
 
 fn main() -> int {
     var mut logger: Logger = Logger(

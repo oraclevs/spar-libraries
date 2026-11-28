@@ -1,0 +1,7 @@
+var sparConfig: Record = {
+    name: "spar-log";
+    version: "0.1.0";
+    kind: "library";
+    entry: "src/lib.spar";
+    dependencies: { test: "path:../tester"; };
+};

@@ -11,7 +11,7 @@ spar add server path:/absolute/path/to/spar-http-server
 ```
 
 ```spar
-import pkg { serve, ServerRequest, ServerResponse } from "server";
+use pkg server::{ serve, ServerRequest, ServerResponse };
 
 fn handle(request: ServerRequest) -> ServerResponse {
     return ServerResponse(body: "Hello from ${request.target}");

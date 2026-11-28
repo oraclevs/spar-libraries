@@ -1,13 +1,13 @@
-import pkg { nowMillis } from "std/time";
-import pkg { Logger } from "log/core/logger";
-import pkg { LogLevel } from "log/core/level";
-import pkg { LoggerConfig } from "log/core/config";
-import pkg { Sink, SinkKind } from "log/sink/sink";
-import pkg { intField, strField } from "log/core/field";
-import { Context } from "../http/context.spar";
-import { Response } from "../http/response.spar";
-import { methodName } from "../http/request.spar";
-import { Middleware } from "./middleware.spar";
+use pkg std::time::{ nowMillis };
+use pkg log::core::logger::{ Logger };
+use pkg log::core::level::{ LogLevel };
+use pkg log::core::config::{ LoggerConfig };
+use pkg log::sink::sink::{ Sink, SinkKind };
+use pkg log::core::field::{ intField, strField };
+use mod super::http::context::{ Context };
+use mod super::http::response::{ Response };
+use mod super::http::request::{ methodName };
+use mod self::middleware::{ Middleware };
 
 // Logs "GET /users/42 200 12ms" through spar-log after each request: info for
 // status < 400, warn for 4xx, error for 5xx. The logger is the application's
@@ -18,7 +18,7 @@ fn requestLogger(logger: Logger) -> Middleware {
         var started: int = nowMillis();
         var res: Response = next(arg0: ctx);
         var ms: int = nowMillis() - started;
-        var method: str = methodName(method: ctx.method());
+        var method: string = methodName(method: ctx.method());
         var mut out: Logger = logger;
         var level: LogLevel = LogLevel::Info;
         if res.status >= 500 {
@@ -38,6 +38,6 @@ fn requestLogger(logger: Logger) -> Middleware {
 
 // A logger that writes every level to stderr. Use it with serveStdio, where
 // stdout carries the HTTP response and must stay clean.
-fn stderrLogger(name: str = "web", level: LogLevel = LogLevel::Info) -> Logger {
+fn stderrLogger(name: string = "web", level: LogLevel = LogLevel::Info) -> Logger {
     return Logger(name: name, config: LoggerConfig(level: level, sinks: [Sink(kind: SinkKind::Console, stderrFrom: LogLevel::Trace)]));
 };

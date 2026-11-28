@@ -1,5 +1,5 @@
-import { Failure } from "../result/failure.spar";
-import { failNow } from "../core/context.spar";
+use mod super::result::failure::{ Failure };
+use mod super::core::context::{ failNow };
 
 // Passes when `body` stops with a recoverable runtime error (division by zero,
 // unwrapping none or an Err, out-of-range list access, ...).
@@ -8,7 +8,7 @@ import { failNow } from "../core/context.spar";
 // cannot be told apart from other errors here, and `panic` itself cannot be
 // recovered at all, so `assertFails` on code that panics ends the whole run.
 // A real `catch` for panics in Spar would remove this restriction.
-fn assertFails(body: fn() -> void, message: str = "") -> void {
+fn assertFails(body: fn() -> void, message: string = "") -> void {
     var mut raised: bool = false;
     try {
         body();

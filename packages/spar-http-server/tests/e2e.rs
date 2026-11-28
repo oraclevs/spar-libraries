@@ -21,8 +21,8 @@ impl App {
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         fs::create_dir_all(dir.join("src")).unwrap();
-        fs::write(dir.join("spar.package.spar"), format!(
-            "struct Package {{ name: str = \"http-probe\"; version: str = \"0.1.0\"; kind: str = \"application\"; entry: str = \"src/main.spar\"; }};\nstruct Dependencies {{ server: str = \"path:{}\"; }};\n",
+        fs::write(dir.join("SparManifest.spar"), format!(
+            "var sparConfig: Record = {{ name: \"http-probe\"; version: \"0.1.0\"; kind: \"application\"; entry: \"src/main.spar\"; dependencies: {{ server: \"path:{}\"; }}; }};\n",
             Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().display()
         )).unwrap();
         let app = Self(dir);
@@ -92,7 +92,7 @@ fn plain_http_handles_split_utf8_request() {
     let app = App::new();
     let port = port();
     app.write(&format!(r#"
-import pkg {{ openListener, serveOne, ServerRequest, ServerResponse }} from "server";
+use pkg server::{{ openListener, serveOne, ServerRequest, ServerResponse }};
 fn handle(request: ServerRequest) -> ServerResponse {{
     return ServerResponse(body: "received ${{request.method}} ${{request.target}}: ${{request.body}}");
 }};
@@ -158,7 +158,7 @@ fn https_verifies_certificate() {
     let port = port();
     app.write(&format!(
         r#"
-import pkg {{ openTlsListener, serveOne, ServerRequest, ServerResponse }} from "server";
+use pkg server::{{ openTlsListener, serveOne, ServerRequest, ServerResponse }};
 fn handle(request: ServerRequest) -> ServerResponse {{
     return ServerResponse(body: "secure ${{request.target}}");
 }};

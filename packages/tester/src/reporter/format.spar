@@ -1,14 +1,14 @@
-import { Value, AssertedKind } from "../result/value.spar";
-import { Failure } from "../result/failure.spar";
+use mod super::result::value::{ Value, AssertedKind };
+use mod super::result::failure::{ Failure };
 
 // Turning typed data into text. Only reporters should need this module.
-fn quote(text: str) -> str {
-    var mark: str = "\"";
+fn quote(text: string) -> string {
+    var mark: string = "\"";
     return mark + text + mark;
 };
 
-fn repeatText(text: str, count: int) -> str {
-    var mut out: str = "";
+fn repeatText(text: string, count: int) -> string {
+    var mut out: string = "";
     var mut i: int = 0;
     while i < count {
         out = out + text;
@@ -17,39 +17,39 @@ fn repeatText(text: str, count: int) -> str {
     return out;
 };
 
-fn renderInts(items: List<int>) -> str {
-    var mut parts: List<str> = [];
+fn renderInts(items: List<int>) -> string {
+    var mut parts: List<string> = [];
     for item in items {
         parts.append(value: "${item}");
     }
     return "[" + parts.join(separator: ", ") + "]";
 };
 
-fn renderFloats(items: List<float>) -> str {
-    var mut parts: List<str> = [];
+fn renderFloats(items: List<float>) -> string {
+    var mut parts: List<string> = [];
     for item in items {
         parts.append(value: "${item}");
     }
     return "[" + parts.join(separator: ", ") + "]";
 };
 
-fn renderBools(items: List<bool>) -> str {
-    var mut parts: List<str> = [];
+fn renderBools(items: List<bool>) -> string {
+    var mut parts: List<string> = [];
     for item in items {
         parts.append(value: "${item}");
     }
     return "[" + parts.join(separator: ", ") + "]";
 };
 
-fn renderStrs(items: List<str>) -> str {
-    var mut parts: List<str> = [];
+fn renderStrs(items: List<string>) -> string {
+    var mut parts: List<string> = [];
     for item in items {
         parts.append(value: quote(text: item));
     }
     return "[" + parts.join(separator: ", ") + "]";
 };
 
-fn renderValue(value: Value) -> str {
+fn renderValue(value: Value) -> string {
     if value.kind == AssertedKind::Int {
         return "${value.intVal}";
     } else if value.kind == AssertedKind::Float {
@@ -71,7 +71,7 @@ fn renderValue(value: Value) -> str {
 };
 
 // How the "expected" side reads for each assertion.
-fn expectedHeading(assertion: str) -> str {
+fn expectedHeading(assertion: string) -> string {
     if assertion == "assertNotEqual" || assertion == "assertNotEqualStr" || assertion == "assertNotEqualBool" {
         return "Expected anything but:";
     } else if assertion == "assertGreater" || assertion == "assertGreaterFloat" {
@@ -97,8 +97,8 @@ fn expectedHeading(assertion: str) -> str {
 };
 
 // Multi-line description of one failure.
-fn renderFailure(failure: Failure) -> str {
-    var mut out: str = "FAIL: " + failure.testName;
+fn renderFailure(failure: Failure) -> string {
+    var mut out: string = "FAIL: " + failure.testName;
     if failure.message.length() > 0 {
         out = out + "\n  " + failure.message;
     }

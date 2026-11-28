@@ -1,11 +1,11 @@
-import pkg { appendText } from "std/fs";
-import pkg { println, eprintln } from "std/io";
-import { LogLevel, levelAtLeast } from "./level.spar";
-import { LogField } from "./field.spar";
-import { LogRecord } from "./record.spar";
-import { LoggerConfig, validateConfig } from "./config.spar";
-import { Sink, SinkKind } from "../sink/sink.spar";
-import { formatRecord } from "../format/formatter.spar";
+use pkg std::fs::{ appendText };
+use pkg std::io::{ println, eprintln };
+use mod self::level::{ LogLevel, levelAtLeast };
+use mod self::field::{ LogField };
+use mod self::record::{ LogRecord };
+use mod self::config::{ LoggerConfig, validateConfig };
+use mod super::sink::sink::{ Sink, SinkKind };
+use mod super::format::formatter::{ formatRecord };
 
 // Entry point of the library. Use `var mut logger = Logger(...)`.
 //
@@ -14,16 +14,16 @@ import { formatRecord } from "../format/formatter.spar";
 // `context` fields are added to every record. `records` / `lines` hold what
 // Memory sinks collected. fatal() only logs; it never exits.
 export struct Logger {
-    name: str = "";
+    name: string = "";
     config: LoggerConfig = LoggerConfig();
     context: List<LogField> = [];
     records: List<LogRecord> = [];
-    lines: List<str> = [];
+    lines: List<string> = [];
     sinkErrors: int = 0;
-    lastError: str = "";
+    lastError: string = "";
 };
 
-fn writeSink(sink: Sink, text: str, level: LogLevel) -> void {
+fn writeSink(sink: Sink, text: string, level: LogLevel) -> void {
     if sink.kind == SinkKind::Console {
         if levelAtLeast(level: level, minimum: sink.stderrFrom) {
             eprintln(value: text);
@@ -33,7 +33,7 @@ fn writeSink(sink: Sink, text: str, level: LogLevel) -> void {
     } else if sink.kind == SinkKind::File {
         appendText(path: sink.path, content: text + "\n");
     } else if sink.kind == SinkKind::Custom {
-        var write: fn(str) -> void = sink.write;
+        var write: fn(string) -> void = sink.write;
         write(arg0: text);
     }
 };
@@ -47,11 +47,11 @@ impl Logger {
     };
 
     // Empty when the config is valid.
-    fn problems(self) -> List<str> {
+    fn problems(self) -> List<string> {
         return validateConfig(config: self.config);
     };
 
-    fn log(mut self, level: LogLevel, message: str, fields: List<LogField> = []) -> void {
+    fn log(mut self, level: LogLevel, message: string, fields: List<LogField> = []) -> void {
         if !self.enabled(level: level) {
             return;
         }
@@ -76,7 +76,7 @@ impl Logger {
         for sink in self.config.sinks {
             if levelAtLeast(level: level, minimum: sink.minLevel) {
                 try {
-                    var text: str = formatRecord(formatter: sink.formatter, record: record);
+                    var text: string = formatRecord(formatter: sink.formatter, record: record);
                     if sink.kind == SinkKind::Memory {
                         self.records.append(value: record);
                         self.lines.append(value: text);
@@ -94,27 +94,27 @@ impl Logger {
         }
     };
 
-    fn trace(mut self, message: str, fields: List<LogField> = []) -> void {
+    fn trace(mut self, message: string, fields: List<LogField> = []) -> void {
         self.log(level: LogLevel::Trace, message: message, fields: fields);
     };
 
-    fn debug(mut self, message: str, fields: List<LogField> = []) -> void {
+    fn debug(mut self, message: string, fields: List<LogField> = []) -> void {
         self.log(level: LogLevel::Debug, message: message, fields: fields);
     };
 
-    fn info(mut self, message: str, fields: List<LogField> = []) -> void {
+    fn info(mut self, message: string, fields: List<LogField> = []) -> void {
         self.log(level: LogLevel::Info, message: message, fields: fields);
     };
 
-    fn warn(mut self, message: str, fields: List<LogField> = []) -> void {
+    fn warn(mut self, message: string, fields: List<LogField> = []) -> void {
         self.log(level: LogLevel::Warn, message: message, fields: fields);
     };
 
-    fn error(mut self, message: str, fields: List<LogField> = []) -> void {
+    fn error(mut self, message: string, fields: List<LogField> = []) -> void {
         self.log(level: LogLevel::Error, message: message, fields: fields);
     };
 
-    fn fatal(mut self, message: str, fields: List<LogField> = []) -> void {
+    fn fatal(mut self, message: string, fields: List<LogField> = []) -> void {
         self.log(level: LogLevel::Fatal, message: message, fields: fields);
     };
 
@@ -129,16 +129,16 @@ impl Logger {
     };
 
     // A copy with another name (e.g. a per-module logger).
-    fn named(self, name: str) -> Logger {
+    fn named(self, name: string) -> Logger {
         return Logger(name: name, config: self.config, context: self.context);
     };
 };
 
 // Builds a logger only when its config is valid.
-fn checkedLogger(name: str, config: LoggerConfig) -> Result<Logger, str> {
-    var problems: List<str> = validateConfig(config: config);
+fn checkedLogger(name: string, config: LoggerConfig) -> Result<Logger, string> {
+    var problems: List<string> = validateConfig(config: config);
     if problems.length() > 0 {
-        return err<Logger, str>(error: problems[0]);
+        return err<Logger, string>(error: problems[0]);
     }
-    return ok<Logger, str>(value: Logger(name: name, config: config));
+    return ok<Logger, string>(value: Logger(name: name, config: config));
 };

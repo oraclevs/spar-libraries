@@ -1,5 +1,5 @@
-import { parseQueryString, indexIn } from "../internal/utils.spar";
-import { WebError, badRequest, notImplemented } from "../error/web_error.spar";
+use mod super::internal::utils::{ parseQueryString, indexIn };
+use mod super::error::web_error::{ WebError, badRequest, notImplemented };
 
 export enum HttpMethod {
     Get,
@@ -11,7 +11,7 @@ export enum HttpMethod {
     Options
 };
 
-fn methodName(method: HttpMethod) -> str {
+fn methodName(method: HttpMethod) -> string {
     if method == HttpMethod::Get { return "GET"; }
     if method == HttpMethod::Post { return "POST"; }
     if method == HttpMethod::Put { return "PUT"; }
@@ -22,7 +22,7 @@ fn methodName(method: HttpMethod) -> str {
 };
 
 // Method names are case-sensitive in HTTP; anything else is unknown.
-fn parseMethod(name: str) -> Option<HttpMethod> {
+fn parseMethod(name: string) -> Option<HttpMethod> {
     if name == "GET" { return some<HttpMethod>(value: HttpMethod::Get); }
     if name == "POST" { return some<HttpMethod>(value: HttpMethod::Post); }
     if name == "PUT" { return some<HttpMethod>(value: HttpMethod::Put); }
@@ -36,16 +36,16 @@ fn parseMethod(name: str) -> Option<HttpMethod> {
 // Transport-independent request. Header names are lower-case.
 export struct Request {
     method: HttpMethod = HttpMethod::Get;
-    path: str = "/";
-    rawQuery: str = "";
-    query: Map<str, List<str>> = {};
-    headers: Map<str, str> = {};
-    body: str = "";
-    remote: str = "";
+    path: string = "/";
+    rawQuery: string = "";
+    query: Map<string, List<string>> = {};
+    headers: Map<string, string> = {};
+    body: string = "";
+    remote: string = "";
 };
 
-fn lowerHeaders(headers: Map<str, str>) -> Map<str, str> {
-    var mut out: Map<str, str> = {};
+fn lowerHeaders(headers: Map<string, string>) -> Map<string, string> {
+    var mut out: Map<string, string> = {};
     for entry in headers.entries() {
         out.insert(key: entry.key.toLowerCase().trim(), value: entry.value.trim());
     }
@@ -54,8 +54,8 @@ fn lowerHeaders(headers: Map<str, str>) -> Map<str, str> {
 
 // Builds a Request from a target such as "/users?id=3". The target must be
 // origin-form (start with "/"); a fragment, if any, is dropped.
-fn buildRequest(method: HttpMethod, target: str, headers: Map<str, str> = {}, body: str = "", remote: str = "") -> Result<Request, WebError> {
-    var mut t: str = target;
+fn buildRequest(method: HttpMethod, target: string, headers: Map<string, string> = {}, body: string = "", remote: string = "") -> Result<Request, WebError> {
+    var mut t: string = target;
     var hash: int = indexIn(table: t, needle: "#");
     if hash >= 0 {
         t = t.substring(start: 0, end: some<int>(value: hash));
@@ -63,8 +63,8 @@ fn buildRequest(method: HttpMethod, target: str, headers: Map<str, str> = {}, bo
     if !t.startsWith(prefix: "/") {
         return err<Request, WebError>(error: badRequest(message: "Invalid request target"));
     }
-    var mut path: str = t;
-    var mut raw: str = "";
+    var mut path: string = t;
+    var mut raw: string = "";
     var cut: int = indexIn(table: t, needle: "?");
     if cut >= 0 {
         path = t.substring(start: 0, end: some<int>(value: cut));
@@ -82,7 +82,7 @@ fn buildRequest(method: HttpMethod, target: str, headers: Map<str, str> = {}, bo
 };
 
 // Same as buildRequest but takes the method as text (501 for unknown methods).
-fn parseRequest(method: str, target: str, headers: Map<str, str> = {}, body: str = "", remote: str = "") -> Result<Request, WebError> {
+fn parseRequest(method: string, target: string, headers: Map<string, string> = {}, body: string = "", remote: string = "") -> Result<Request, WebError> {
     var parsed: Option<HttpMethod> = parseMethod(name: method);
     if parsed.isNone() {
         return err<Request, WebError>(error: notImplemented(message: "Unsupported method"));
@@ -92,7 +92,7 @@ fn parseRequest(method: str, target: str, headers: Map<str, str> = {}, body: str
 
 // Convenience for tests and examples: a GET/POST/... request that cannot fail.
 // A bad target becomes "/".
-fn makeRequest(method: HttpMethod, target: str, body: str = "", headers: Map<str, str> = {}) -> Request {
+fn makeRequest(method: HttpMethod, target: string, body: string = "", headers: Map<string, string> = {}) -> Request {
     var built: Result<Request, WebError> = buildRequest(method: method, target: target, headers: headers, body: body);
     if built.isErr() {
         return Request(method: method);

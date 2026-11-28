@@ -1,6 +1,6 @@
-import { LogLevel } from "../core/level.spar";
-import pkg { isStdoutTty, isStderrTty } from "std/terminal";
-import { Formatter, prettyFormatter } from "../format/formatter.spar";
+use mod super::core::level::{ LogLevel };
+use pkg std::terminal::{ isStdoutTty, isStderrTty };
+use mod super::format::formatter::{ Formatter, prettyFormatter };
 
 export enum SinkKind {
     Console,
@@ -9,7 +9,7 @@ export enum SinkKind {
     Custom
 };
 
-fn discard(text: str) -> void {
+fn discard(text: string) -> void {
     return;
 };
 
@@ -23,8 +23,8 @@ export struct Sink {
     formatter: Formatter = prettyFormatter();
     minLevel: LogLevel = LogLevel::Trace;
     stderrFrom: LogLevel = LogLevel::Warn;
-    path: str = "";
-    write: fn(str) -> void = discard;
+    path: string = "";
+    write: fn(string) -> void = discard;
 };
 
 // Colored when attached to a terminal, plain when piped to a file or program.
@@ -37,7 +37,7 @@ fn coloredConsoleSink() -> Sink {
     return Sink(kind: SinkKind::Console, formatter: Formatter(color: true));
 };
 
-fn fileSink(path: str) -> Sink {
+fn fileSink(path: string) -> Sink {
     return Sink(kind: SinkKind::File, path: path);
 };
 
@@ -45,6 +45,6 @@ fn memorySink() -> Sink {
     return Sink(kind: SinkKind::Memory);
 };
 
-fn customSink(write: fn(str) -> void) -> Sink {
+fn customSink(write: fn(string) -> void) -> Sink {
     return Sink(kind: SinkKind::Custom, write: write);
 };

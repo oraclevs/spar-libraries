@@ -1,7 +1,7 @@
-import pkg { parse } from "std/json";
-import { parseInt, percentDecode, parseQueryString, indexIn } from "../internal/utils.spar";
-import { Request, HttpMethod, methodName } from "./request.spar";
-import { WebError, badRequest, validationError, raise } from "../error/web_error.spar";
+use pkg std::json::{ parse };
+use mod super::internal::utils::{ parseInt, percentDecode, parseQueryString, indexIn };
+use mod self::request::{ Request, HttpMethod, methodName };
+use mod super::error::web_error::{ WebError, badRequest, validationError, raise };
 
 // What a handler receives: the request, the matched route's parameters, and
 // per-request locals that middleware can set for the handler.
@@ -9,9 +9,9 @@ import { WebError, badRequest, validationError, raise } from "../error/web_error
 // (withLocal) to `next`.
 export struct Context {
     request: Request = Request();
-    params: Map<str, str> = {};
-    locals: Map<str, str> = {};
-    pattern: str = "";
+    params: Map<string, string> = {};
+    locals: Map<string, string> = {};
+    pattern: string = "";
 };
 
 impl Context {
@@ -19,26 +19,26 @@ impl Context {
         return self.request.method;
     };
 
-    fn path(self) -> str {
+    fn path(self) -> string {
         return self.request.path;
     };
 
     // Route parameter, percent-decoded. "" when the route has no such parameter.
-    fn param(self, name: str) -> str {
+    fn param(self, name: string) -> string {
         return self.params.getOr(key: name, fallback: "");
     };
 
-    fn paramInt(self, name: str, default: int = 0) -> int {
+    fn paramInt(self, name: string, default: int = 0) -> int {
         return parseInt(value: self.param(name: name)).unwrapOr(fallback: default);
     };
 
-    fn hasQuery(self, name: str) -> bool {
+    fn hasQuery(self, name: string) -> bool {
         return self.request.query.containsKey(key: name);
     };
 
     // First value of ?name=..., or `default`.
-    fn query(self, name: str, default: str = "") -> str {
-        var values: List<str> = self.request.query.getOr(key: name, fallback: []);
+    fn query(self, name: string, default: string = "") -> string {
+        var values: List<string> = self.request.query.getOr(key: name, fallback: []);
         if values.length() == 0 {
             return default;
         }
@@ -46,32 +46,32 @@ impl Context {
     };
 
     // Every value of a repeated parameter: ?tag=a&tag=b -> ["a", "b"].
-    fn queryAll(self, name: str) -> List<str> {
+    fn queryAll(self, name: string) -> List<string> {
         return self.request.query.getOr(key: name, fallback: []);
     };
 
     // Integer query value; `default` when absent or not a plain integer.
-    fn queryInt(self, name: str, default: int = 0) -> int {
+    fn queryInt(self, name: string, default: int = 0) -> int {
         return parseInt(value: self.query(name: name)).unwrapOr(fallback: default);
     };
 
     // Case-insensitive; "" when absent.
-    fn header(self, name: str, default: str = "") -> str {
+    fn header(self, name: string, default: string = "") -> string {
         return self.request.headers.getOr(key: name.toLowerCase(), fallback: default);
     };
 
-    fn hasHeader(self, name: str) -> bool {
+    fn hasHeader(self, name: string) -> bool {
         return self.request.headers.containsKey(key: name.toLowerCase());
     };
 
-    fn body(self) -> str {
+    fn body(self) -> string {
         return self.request.body;
     };
 
     // Cookie from the Cookie header; "" when absent.
-    fn cookie(self, name: str, default: str = "") -> str {
+    fn cookie(self, name: string, default: string = "") -> string {
         for pair in self.header(name: "cookie").split(separator: ";") {
-            var part: str = pair.trim();
+            var part: string = pair.trim();
             var cut: int = indexIn(table: part, needle: "=");
             if cut > 0 && part.substring(start: 0, end: some<int>(value: cut)) == name {
                 return part.substring(start: cut + 1, end: none<int>());
@@ -81,45 +81,45 @@ impl Context {
     };
 
     // Fields of an application/x-www-form-urlencoded body (first value wins).
-    fn form(self) -> Map<str, str> {
-        var mut out: Map<str, str> = {};
-        var all: Map<str, List<str>> = parseQueryString(raw: self.request.body, plusAsSpace: true);
+    fn form(self) -> Map<string, string> {
+        var mut out: Map<string, string> = {};
+        var all: Map<string, List<string>> = parseQueryString(raw: self.request.body, plusAsSpace: true);
         for entry in all.entries() {
             out.insert(key: entry.key, value: entry.value[0]);
         }
         return out;
     };
 
-    fn local(self, name: str, default: str = "") -> str {
+    fn local(self, name: string, default: string = "") -> string {
         return self.locals.getOr(key: name, fallback: default);
     };
 
     // A copy with one more local. Pass the copy to `next`.
-    fn withLocal(self, name: str, value: str) -> Context {
-        var mut l: Map<str, str> = self.locals;
+    fn withLocal(self, name: string, value: string) -> Context {
+        var mut l: Map<string, string> = self.locals;
         l.insert(key: name, value: value);
         return Context(request: self.request, params: self.params, locals: l, pattern: self.pattern);
     };
 
-    fn withParams(self, params: Map<str, str>, pattern: str) -> Context {
+    fn withParams(self, params: Map<string, string>, pattern: string) -> Context {
         return Context(request: self.request, params: params, locals: self.locals, pattern: pattern);
     };
 };
 
 // After "— " in a runtime error, which is where the useful part starts.
-fn errorDetail(caught: str) -> str {
-    var parts: List<str> = caught.split(separator: " — ");
+fn errorDetail(caught: string) -> string {
+    var parts: List<string> = caught.split(separator: " — ");
     return parts[parts.length() - 1].replace(from: "internal runtime error: ", to: "");
 };
 
 // Maps a native JSON failure to a WebError: malformed text is 400, a value of
 // the wrong shape/type (typed decode) is 422 with the field path.
-fn jsonFailure(caught: str) -> WebError {
-    var detail: str = errorDetail(caught: caught);
+fn jsonFailure(caught: string) -> WebError {
+    var detail: string = errorDetail(caught: caught);
     if detail.contains(needle: "invalid JSON") {
         return badRequest(message: "Invalid JSON body", cause: detail);
     }
-    var mut field: str = "";
+    var mut field: string = "";
     if detail.startsWith(prefix: "$.") {
         var cut: int = indexIn(table: detail, needle: ":");
         if cut > 0 {

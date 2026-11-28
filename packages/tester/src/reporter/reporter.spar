@@ -1,7 +1,7 @@
-import { TestSuite } from "../core/suite.spar";
-import { RunOptions } from "../core/options.spar";
-import { SuiteResult } from "../result/suite_result.spar";
-import { RunResult } from "../result/run_result.spar";
+use mod super::core::suite::{ TestSuite };
+use mod super::core::options::{ RunOptions };
+use mod super::result::suite_result::{ SuiteResult };
+use mod super::result::run_result::{ RunResult };
 
 // The reporter boundary. The runner only produces results and calls these
 // hooks; a JSON, TAP or JUnit reporter is another Reporter value.
@@ -22,7 +22,7 @@ fn ignoreList(suites: List<TestSuite>, options: RunOptions) -> void {
 };
 
 export struct Reporter {
-    name: str = "silent";
+    name: string = "silent";
     onSuite: fn(SuiteResult, RunOptions) -> void = ignoreSuite;
     onRun: fn(RunResult, RunOptions) -> void = ignoreRun;
     onList: fn(List<TestSuite>, RunOptions) -> void = ignoreList;

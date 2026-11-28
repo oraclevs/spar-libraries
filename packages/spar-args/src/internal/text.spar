@@ -1,19 +1,19 @@
 // Small string helpers. Spar strings have no indexing, padding or repeat, so
 // these are built on substring().
-fn slice(text: str, start: int, stop: int) -> str {
+fn slice(text: string, start: int, stop: int) -> string {
     return text.substring(start: start, end: some(value: stop));
 };
 
-fn charAt(text: str, index: int) -> str {
+fn charAt(text: string, index: int) -> string {
     return text.substring(start: index, end: some(value: index + 1));
 };
 
-fn dropPrefix(text: str, count: int) -> str {
+fn dropPrefix(text: string, count: int) -> string {
     return text.substring(start: count, end: some(value: text.length()));
 };
 
-fn repeat(text: str, count: int) -> str {
-    var mut out: str = "";
+fn repeat(text: string, count: int) -> string {
+    var mut out: string = "";
     var mut i: int = 0;
     while i < count {
         out = out + text;
@@ -22,7 +22,7 @@ fn repeat(text: str, count: int) -> str {
     return out;
 };
 
-fn padRight(text: str, width: int) -> str {
+fn padRight(text: string, width: int) -> string {
     var missing: int = width - text.length();
     if missing <= 0 {
         return text;
@@ -30,21 +30,21 @@ fn padRight(text: str, width: int) -> str {
     return text + repeat(text: " ", count: missing);
 };
 
-fn fold(text: str, caseSensitive: bool) -> str {
+fn fold(text: string, caseSensitive: bool) -> string {
     if caseSensitive {
         return text;
     }
     return text.lower();
 };
 
-fn sameText(left: str, right: str, caseSensitive: bool) -> bool {
+fn sameText(left: string, right: string, caseSensitive: bool) -> bool {
     return fold(text: left, caseSensitive: caseSensitive) == fold(
         text: right,
         caseSensitive: caseSensitive,
     );
 };
 
-fn listContains(items: List<str>, wanted: str, caseSensitive: bool) -> bool {
+fn listContains(items: List<string>, wanted: string, caseSensitive: bool) -> bool {
     for item in items {
         if sameText(left: item, right: wanted, caseSensitive: caseSensitive) {
             return true;
@@ -53,7 +53,7 @@ fn listContains(items: List<str>, wanted: str, caseSensitive: bool) -> bool {
     return false;
 };
 
-fn sameList(left: List<str>, right: List<str>) -> bool {
+fn sameList(left: List<string>, right: List<string>) -> bool {
     if left.length() != right.length() {
         return false;
     }
@@ -67,13 +67,13 @@ fn sameList(left: List<str>, right: List<str>) -> bool {
     return true;
 };
 
-fn isDigit(ch: str) -> bool {
+fn isDigit(ch: string) -> bool {
     return "0123456789".contains(needle: ch);
 };
 
 // True for text like -5, -0.25 or -.5, which should read as a value and not
 // as a short option.
-fn looksNegativeNumber(text: str) -> bool {
+fn looksNegativeNumber(text: string) -> bool {
     if text.length() < 2 || charAt(text: text, index: 0) != "-" {
         return false;
     }
@@ -81,7 +81,7 @@ fn looksNegativeNumber(text: str) -> bool {
     var mut seenDot: bool = false;
     var mut i: int = 1;
     while i < text.length() {
-        var ch: str = charAt(text: text, index: i);
+        var ch: string = charAt(text: text, index: i);
         if isDigit(ch: ch) {
             seenDigit = true;
         } else if ch == "." && !seenDot {
@@ -95,7 +95,7 @@ fn looksNegativeNumber(text: str) -> bool {
 };
 
 // Edit distance, used for "did you mean" suggestions.
-fn distance(left: str, right: str) -> int {
+fn distance(left: string, right: string) -> int {
     var n: int = left.length();
     var m: int = right.length();
     if n == 0 {
@@ -113,10 +113,10 @@ fn distance(left: str, right: str) -> int {
     var mut i: int = 1;
     while i <= n {
         var mut current: List<int> = [i];
-        var a: str = charAt(text: left, index: i - 1);
+        var a: string = charAt(text: left, index: i - 1);
         var mut k: int = 1;
         while k <= m {
-            var b: str = charAt(text: right, index: k - 1);
+            var b: string = charAt(text: right, index: k - 1);
             var mut cost: int = 1;
             if a == b {
                 cost = 0;
@@ -141,8 +141,8 @@ fn distance(left: str, right: str) -> int {
 };
 
 // The candidate closest to `name`, or "" when nothing is close enough.
-fn closest(name: str, candidates: List<str>) -> str {
-    var mut bestName: str = "";
+fn closest(name: string, candidates: List<string>) -> string {
+    var mut bestName: string = "";
     var mut bestScore: int = 3;
     for candidate in candidates {
         var score: int = distance(

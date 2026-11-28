@@ -5,8 +5,8 @@ fn noop() -> void {
 };
 
 export struct Test {
-    name: str;
+    name: string;
     run: fn() -> void = noop;
     enabled: bool = true;
-    tags: List<str> = [];
+    tags: List<string> = [];
 };

@@ -1,5 +1,5 @@
-import { Context } from "../http/context.spar";
-import { Response } from "../http/response.spar";
+use mod super::http::context::{ Context };
+use mod super::http::response::{ Response };
 
 fn passThrough(ctx: Context, next: fn(Context) -> Response) -> Response {
     return next(arg0: ctx);
@@ -12,14 +12,14 @@ fn passThrough(ctx: Context, next: fn(Context) -> Response) -> Response {
 // A Middleware is a plain function value, so it can capture configuration:
 //   middleware(name: "auth", run: fn(ctx: Context, next: fn(Context) -> Response) -> Response { ... })
 export struct Middleware {
-    name: str = "";
+    name: string = "";
     run: fn(Context, fn(Context) -> Response) -> Response = passThrough;
     // Non-empty when the middleware was configured wrongly; App.compile
     // reports it instead of failing on a request.
-    error: str = "";
+    error: string = "";
 };
 
-fn middleware(name: str, run: fn(Context, fn(Context) -> Response) -> Response) -> Middleware {
+fn middleware(name: string, run: fn(Context, fn(Context) -> Response) -> Response) -> Middleware {
     return Middleware(name: name, run: run);
 };
 

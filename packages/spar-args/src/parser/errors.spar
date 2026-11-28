@@ -1,15 +1,15 @@
-import { Cli } from "../config/cli.spar";
-import { ParseError, ParseErrorKind } from "../result/parse_error.spar";
-import { renderUsage } from "../help/usage.spar";
-import { renderHelp } from "../help/renderer.spar";
+use mod super::config::cli::{ Cli };
+use mod super::result::parse_error::{ ParseError, ParseErrorKind };
+use mod super::help::usage::{ renderUsage };
+use mod super::help::renderer::{ renderHelp };
 
 fn makeError(
     cli: Cli,
-    path: List<str>,
+    path: List<string>,
     kind: ParseErrorKind,
-    message: str,
-    argument: str,
-    suggestion: str,
+    message: string,
+    argument: string,
+    suggestion: string,
 ) -> ParseError {
     return ParseError(
         kind: kind,
@@ -23,11 +23,11 @@ fn makeError(
 
 fn unknownArgument(
     cli: Cli,
-    path: List<str>,
-    spelled: str,
-    suggestion: str,
+    path: List<string>,
+    spelled: string,
+    suggestion: string,
 ) -> ParseError {
-    var message: str = "unexpected argument '${spelled}'";
+    var message: string = "unexpected argument '${spelled}'";
     return makeError(
         cli: cli,
         path: path,
@@ -40,11 +40,11 @@ fn unknownArgument(
 
 fn unknownCommand(
     cli: Cli,
-    path: List<str>,
-    word: str,
-    suggestion: str,
+    path: List<string>,
+    word: string,
+    suggestion: string,
 ) -> ParseError {
-    var message: str = "unrecognized subcommand '${word}'";
+    var message: string = "unrecognized subcommand '${word}'";
     return makeError(
         cli: cli,
         path: path,
@@ -55,8 +55,8 @@ fn unknownCommand(
     );
 };
 
-fn missingValue(cli: Cli, path: List<str>, spelled: str) -> ParseError {
-    var message: str = "'${spelled}' requires a value but none was supplied";
+fn missingValue(cli: Cli, path: List<string>, spelled: string) -> ParseError {
+    var message: string = "'${spelled}' requires a value but none was supplied";
     return makeError(
         cli: cli,
         path: path,
@@ -69,12 +69,12 @@ fn missingValue(cli: Cli, path: List<str>, spelled: str) -> ParseError {
 
 fn tooFewValues(
     cli: Cli,
-    path: List<str>,
-    spelled: str,
+    path: List<string>,
+    spelled: string,
     need: int,
     got: int,
 ) -> ParseError {
-    var message: str = "'${spelled}' requires at least ${need} values but only ${got} were supplied";
+    var message: string = "'${spelled}' requires at least ${need} values but only ${got} were supplied";
     return makeError(
         cli: cli,
         path: path,
@@ -87,12 +87,12 @@ fn tooFewValues(
 
 fn tooManyValues(
     cli: Cli,
-    path: List<str>,
-    spelled: str,
+    path: List<string>,
+    spelled: string,
     most: int,
     got: int,
 ) -> ParseError {
-    var message: str = "'${spelled}' accepts at most ${most} values but ${got} were supplied";
+    var message: string = "'${spelled}' accepts at most ${most} values but ${got} were supplied";
     return makeError(
         cli: cli,
         path: path,
@@ -105,11 +105,11 @@ fn tooManyValues(
 
 fn unexpectedValue(
     cli: Cli,
-    path: List<str>,
-    spelled: str,
-    value: str,
+    path: List<string>,
+    spelled: string,
+    value: string,
 ) -> ParseError {
-    var message: str = "'${spelled}' does not take a value, but '${value}' was supplied";
+    var message: string = "'${spelled}' does not take a value, but '${value}' was supplied";
     return makeError(
         cli: cli,
         path: path,
@@ -120,8 +120,8 @@ fn unexpectedValue(
     );
 };
 
-fn unexpectedPositional(cli: Cli, path: List<str>, word: str) -> ParseError {
-    var message: str = "unexpected argument '${word}'";
+fn unexpectedPositional(cli: Cli, path: List<string>, word: string) -> ParseError {
+    var message: string = "unexpected argument '${word}'";
     return makeError(
         cli: cli,
         path: path,
@@ -134,12 +134,12 @@ fn unexpectedPositional(cli: Cli, path: List<str>, word: str) -> ParseError {
 
 fn invalidValue(
     cli: Cli,
-    path: List<str>,
-    spelled: str,
-    value: str,
-    expected: str,
+    path: List<string>,
+    spelled: string,
+    value: string,
+    expected: string,
 ) -> ParseError {
-    var message: str = "invalid value '${value}' for '${spelled}': expected ${expected}";
+    var message: string = "invalid value '${value}' for '${spelled}': expected ${expected}";
     return makeError(
         cli: cli,
         path: path,
@@ -152,13 +152,13 @@ fn invalidValue(
 
 fn invalidChoice(
     cli: Cli,
-    path: List<str>,
-    spelled: str,
-    value: str,
-    allowed: List<str>,
+    path: List<string>,
+    spelled: string,
+    value: string,
+    allowed: List<string>,
 ) -> ParseError {
-    var joined: str = allowed.join(separator: ", ");
-    var message: str = "invalid value '${value}' for '${spelled}' [possible values: ${joined}]";
+    var joined: string = allowed.join(separator: ", ");
+    var message: string = "invalid value '${value}' for '${spelled}' [possible values: ${joined}]";
     return makeError(
         cli: cli,
         path: path,
@@ -171,11 +171,11 @@ fn invalidChoice(
 
 fn missingRequired(
     cli: Cli,
-    path: List<str>,
-    labels: List<str>,
+    path: List<string>,
+    labels: List<string>,
 ) -> ParseError {
-    var joined: str = labels.join(separator: ", ");
-    var message: str = "the following required arguments were not provided: ${joined}";
+    var joined: string = labels.join(separator: ", ");
+    var message: string = "the following required arguments were not provided: ${joined}";
     return makeError(
         cli: cli,
         path: path,
@@ -186,8 +186,8 @@ fn missingRequired(
     );
 };
 
-fn duplicateArgument(cli: Cli, path: List<str>, spelled: str) -> ParseError {
-    var message: str = "'${spelled}' cannot be used multiple times";
+fn duplicateArgument(cli: Cli, path: List<string>, spelled: string) -> ParseError {
+    var message: string = "'${spelled}' cannot be used multiple times";
     return makeError(
         cli: cli,
         path: path,
@@ -200,11 +200,11 @@ fn duplicateArgument(cli: Cli, path: List<str>, spelled: str) -> ParseError {
 
 fn conflict(
     cli: Cli,
-    path: List<str>,
-    first: str,
-    second: str,
+    path: List<string>,
+    first: string,
+    second: string,
 ) -> ParseError {
-    var message: str = "'${first}' cannot be used with '${second}'";
+    var message: string = "'${first}' cannot be used with '${second}'";
     return makeError(
         cli: cli,
         path: path,
@@ -217,11 +217,11 @@ fn conflict(
 
 fn missingRequirement(
     cli: Cli,
-    path: List<str>,
-    name: str,
-    needed: str,
+    path: List<string>,
+    name: string,
+    needed: string,
 ) -> ParseError {
-    var message: str = "'${name}' requires '${needed}' to be provided as well";
+    var message: string = "'${name}' requires '${needed}' to be provided as well";
     return makeError(
         cli: cli,
         path: path,
@@ -234,11 +234,11 @@ fn missingRequirement(
 
 fn groupViolation(
     cli: Cli,
-    path: List<str>,
-    group: str,
-    detail: str,
+    path: List<string>,
+    group: string,
+    detail: string,
 ) -> ParseError {
-    var message: str = "argument group '${group}': ${detail}";
+    var message: string = "argument group '${group}': ${detail}";
     return makeError(
         cli: cli,
         path: path,
@@ -249,15 +249,15 @@ fn groupViolation(
     );
 };
 
-fn invalidConfiguration(problems: List<str>) -> ParseError {
-    var joined: str = problems.join(separator: "; ");
+fn invalidConfiguration(problems: List<string>) -> ParseError {
+    var joined: string = problems.join(separator: "; ");
     return ParseError(
         kind: ParseErrorKind::InvalidConfiguration,
         message: "invalid CLI definition: ${joined}",
     );
 };
 
-fn helpRequested(cli: Cli, path: List<str>) -> ParseError {
+fn helpRequested(cli: Cli, path: List<string>) -> ParseError {
     return ParseError(
         kind: ParseErrorKind::HelpRequested,
         message: renderHelp(cli: cli, path: path),

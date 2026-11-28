@@ -1,8 +1,8 @@
-import { Test } from "./test.spar";
-import { TestSuite } from "./suite.spar";
+use mod self::test::{ Test };
+use mod self::suite::{ TestSuite };
 
 // Case-insensitive substring match. An empty filter matches everything.
-fn matchesText(text: str, filter: str) -> bool {
+fn matchesText(text: string, filter: string) -> bool {
     if filter.length() == 0 {
         return true;
     }
@@ -10,12 +10,12 @@ fn matchesText(text: str, filter: str) -> bool {
 };
 
 // A test is selected when the filter matches its suite name or its own name.
-fn testSelected(suite: TestSuite, test: Test, filter: str) -> bool {
+fn testSelected(suite: TestSuite, test: Test, filter: string) -> bool {
     return matchesText(text: suite.name, filter: filter) || matchesText(text: test.name, filter: filter);
 };
 
 // The suite reduced to the selected tests (hooks and name unchanged).
-fn selectTests(suite: TestSuite, filter: str) -> TestSuite {
+fn selectTests(suite: TestSuite, filter: string) -> TestSuite {
     var mut picked: List<Test> = [];
     for test in suite.tests {
         if testSelected(suite: suite, test: test, filter: filter) {
@@ -28,7 +28,7 @@ fn selectTests(suite: TestSuite, filter: str) -> TestSuite {
 };
 
 // Suites that still have at least one test after filtering.
-fn selectSuites(suites: List<TestSuite>, filter: str) -> List<TestSuite> {
+fn selectSuites(suites: List<TestSuite>, filter: string) -> List<TestSuite> {
     var mut out: List<TestSuite> = [];
     for suite in suites {
         var picked: TestSuite = selectTests(suite: suite, filter: filter);

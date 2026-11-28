@@ -1,0 +1,1 @@
+var sparConfig: Record = { name: "spar-args"; version: "0.1.0"; kind: "library"; entry: "src/lib.spar"; };
