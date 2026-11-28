@@ -1,18 +1,18 @@
-import { Test } from "../src/core/test.spar";
-import { TestSuite } from "../src/core/suite.spar";
-import { RunOptions } from "../src/core/options.spar";
-import { RunResult } from "../src/result/run_result.spar";
-import { SuiteResult } from "../src/result/suite_result.spar";
-import { Failure } from "../src/result/failure.spar";
-import { strValue, intValue, intListValue, strListValue } from "../src/result/value.spar";
-import { assertTrue, assertFalse } from "../src/assertions/basic.spar";
-import { assertEqual, assertEqualStr } from "../src/assertions/equality.spar";
-import { assertStringContains, assertStartsWith, assertEndsWith } from "../src/assertions/strings.spar";
-import { renderValue, renderFailure } from "../src/reporter/format.spar";
-import { renderSuite, renderRun, renderListing, consoleReporter } from "../src/reporter/console.spar";
-import { Reporter } from "../src/reporter/reporter.spar";
-import { runSuites } from "../src/core/runner.spar";
-import { parseOptions, runMain } from "../src/cli/runner.spar";
+use mod super::src::core::test::{ Test };
+use mod super::src::core::suite::{ TestSuite };
+use mod super::src::core::options::{ RunOptions };
+use mod super::src::result::run_result::{ RunResult };
+use mod super::src::result::suite_result::{ SuiteResult };
+use mod super::src::result::failure::{ Failure };
+use mod super::src::result::value::{ strValue, intValue, intListValue, strListValue };
+use mod super::src::assertions::basic::{ assertTrue, assertFalse };
+use mod super::src::assertions::equality::{ assertEqual, assertEqualStr };
+use mod super::src::assertions::strings::{ assertStringContains, assertStartsWith, assertEndsWith };
+use mod super::src::reporter::format::{ renderValue, renderFailure };
+use mod super::src::reporter::console::{ renderSuite, renderRun, renderListing, consoleReporter };
+use mod super::src::reporter::reporter::{ Reporter };
+use mod super::src::core::runner::{ runSuites };
+use mod super::src::cli::runner::{ parseOptions, runMain };
 
 fn good() -> void { assertEqual(actual: 1, expected: 1); };
 fn bad() -> void { assertEqual(actual: 1, expected: 2); };
@@ -34,7 +34,7 @@ fn valuesRender() -> void {
 };
 
 fn failureRendersExpectedAndReceived() -> void {
-    var text: str = renderFailure(failure: Failure(
+    var text: string = renderFailure(failure: Failure(
         assertion: "assertEqual",
         testName: "rejects malformed integer",
         expected: intValue(value: 42),
@@ -47,7 +47,7 @@ fn failureRendersExpectedAndReceived() -> void {
 
 fn suiteLinesShowMarks() -> void {
     var suite: SuiteResult = sample().suites.get(index: 0).unwrap();
-    var text: str = renderSuite(result: suite, options: RunOptions());
+    var text: string = renderSuite(result: suite, options: RunOptions());
     assertStringContains(actual: text, needle: "Sample");
     assertStringContains(actual: text, needle: "✓ works");
     assertStringContains(actual: text, needle: "✗ breaks");
@@ -57,7 +57,7 @@ fn suiteLinesShowMarks() -> void {
 
 fn verboseShowsDurations() -> void {
     var suite: SuiteResult = sample().suites.get(index: 0).unwrap();
-    var text: str = renderSuite(result: suite, options: RunOptions(verbose: true));
+    var text: string = renderSuite(result: suite, options: RunOptions(verbose: true));
     assertStringContains(actual: text, needle: "ms)");
 };
 
@@ -67,7 +67,7 @@ fn quietHidesSuiteLines() -> void {
 };
 
 fn summaryCountsAndFailures() -> void {
-    var text: str = renderRun(run: sample(), options: RunOptions());
+    var text: string = renderRun(run: sample(), options: RunOptions());
     assertStringContains(actual: text, needle: "FAIL: breaks");
     assertStringContains(actual: text, needle: "1 passed");
     assertStringContains(actual: text, needle: "1 failed");
@@ -77,12 +77,12 @@ fn summaryCountsAndFailures() -> void {
 };
 
 fn colorOffMeansNoEscapes() -> void {
-    var text: str = renderRun(run: sample(), options: RunOptions(color: false));
+    var text: string = renderRun(run: sample(), options: RunOptions(color: false));
     assertFalse(actual: text.contains(needle: "[32m"));
 };
 
 fn colorOnPaintsOutput() -> void {
-    var text: str = renderRun(run: sample(), options: RunOptions(color: true));
+    var text: string = renderRun(run: sample(), options: RunOptions(color: true));
     assertStringContains(actual: text, needle: "[32m1 passed");
     assertStringContains(actual: text, needle: "[31m1 failed");
 };

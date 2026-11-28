@@ -1,14 +1,14 @@
-import { Failure } from "../result/failure.spar";
-import { boolValue } from "../result/value.spar";
-import { failNow } from "../core/context.spar";
+use mod super::result::failure::{ Failure };
+use mod super::result::value::{ boolValue };
+use mod super::core::context::{ failNow };
 
 // Fails the test unconditionally.
-fn fail(message: str = "") -> void {
+fn fail(message: string = "") -> void {
     failNow(failure: Failure(assertion: "fail", message: message));
     return;
 };
 
-fn assertThat(condition: bool, message: str = "") -> void {
+fn assertThat(condition: bool, message: string = "") -> void {
     if !condition {
         failNow(failure: Failure(
             assertion: "assertThat",
@@ -20,7 +20,7 @@ fn assertThat(condition: bool, message: str = "") -> void {
     return;
 };
 
-fn assertTrue(actual: bool, message: str = "") -> void {
+fn assertTrue(actual: bool, message: string = "") -> void {
     if !actual {
         failNow(failure: Failure(
             assertion: "assertTrue",
@@ -32,7 +32,7 @@ fn assertTrue(actual: bool, message: str = "") -> void {
     return;
 };
 
-fn assertFalse(actual: bool, message: str = "") -> void {
+fn assertFalse(actual: bool, message: string = "") -> void {
     if actual {
         failNow(failure: Failure(
             assertion: "assertFalse",

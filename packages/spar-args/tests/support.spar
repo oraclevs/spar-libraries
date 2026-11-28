@@ -1,10 +1,10 @@
-import { Cli } from "../src/config/cli.spar";
-import { Matches } from "../src/result/matches.spar";
-import { ParseError, ParseErrorKind } from "../src/result/parse_error.spar";
-import { parse } from "../src/parser/parser.spar";
+use mod super::src::config::cli::{ Cli };
+use mod super::src::result::matches::{ Matches };
+use mod super::src::result::parse_error::{ ParseError, ParseErrorKind };
+use mod super::src::parser::parser::{ parse };
 
 // Each check returns 0 on success and 1 on failure, so a suite can add them up.
-fn check(label: str, condition: bool) -> int {
+fn check(label: string, condition: bool) -> int {
     if condition {
         return 0;
     }
@@ -12,7 +12,7 @@ fn check(label: str, condition: bool) -> int {
     return 1;
 };
 
-fn checkEq(label: str, actual: str, expected: str) -> int {
+fn checkEq(label: string, actual: string, expected: string) -> int {
     if actual == expected {
         return 0;
     }
@@ -22,7 +22,7 @@ fn checkEq(label: str, actual: str, expected: str) -> int {
     return 1;
 };
 
-fn report(suite: str, failures: int) -> int {
+fn report(suite: string, failures: int) -> int {
     if failures == 0 {
         println(value: "ok    ${suite}");
         return 0;
@@ -31,12 +31,12 @@ fn report(suite: str, failures: int) -> int {
     return 1;
 };
 
-fn run(cli: Cli, argv: List<str>) -> Result<Matches, ParseError> {
+fn run(cli: Cli, argv: List<string>) -> Result<Matches, ParseError> {
     return parse(cli: cli, argv: argv);
 };
 
 // The matches of a parse that must succeed (empty matches otherwise).
-fn good(cli: Cli, argv: List<str>) -> Matches {
+fn good(cli: Cli, argv: List<string>) -> Matches {
     var result: Result<Matches, ParseError> = parse(cli: cli, argv: argv);
     if result.isOk() {
         return result.unwrap();
@@ -46,12 +46,12 @@ fn good(cli: Cli, argv: List<str>) -> Matches {
     return Matches();
 };
 
-fn succeeds(cli: Cli, argv: List<str>) -> bool {
+fn succeeds(cli: Cli, argv: List<string>) -> bool {
     return parse(cli: cli, argv: argv).isOk();
 };
 
 // True when the parse fails with exactly this error kind.
-fn failsWith(cli: Cli, argv: List<str>, kind: ParseErrorKind) -> bool {
+fn failsWith(cli: Cli, argv: List<string>, kind: ParseErrorKind) -> bool {
     var result: Result<Matches, ParseError> = parse(cli: cli, argv: argv);
     if result.isOk() {
         return false;
@@ -59,7 +59,7 @@ fn failsWith(cli: Cli, argv: List<str>, kind: ParseErrorKind) -> bool {
     return result.unwrapErr().kind == kind;
 };
 
-fn errorOf(cli: Cli, argv: List<str>) -> ParseError {
+fn errorOf(cli: Cli, argv: List<string>) -> ParseError {
     var result: Result<Matches, ParseError> = parse(cli: cli, argv: argv);
     if result.isErr() {
         return result.unwrapErr();

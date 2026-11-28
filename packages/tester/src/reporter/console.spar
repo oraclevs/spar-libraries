@@ -1,14 +1,14 @@
-import pkg { green, red, yellow, bold } from "std/terminal";
-import { TestSuite } from "../core/suite.spar";
-import { RunOptions } from "../core/options.spar";
-import { Failure } from "../result/failure.spar";
-import { TestResult, TestStatus } from "../result/test_result.spar";
-import { SuiteResult } from "../result/suite_result.spar";
-import { RunResult } from "../result/run_result.spar";
-import { Reporter } from "./reporter.spar";
-import { renderFailure, repeatText } from "./format.spar";
+use pkg std::terminal::{ green, red, yellow, bold };
+use mod super::core::suite::{ TestSuite };
+use mod super::core::options::{ RunOptions };
+use mod super::result::failure::{ Failure };
+use mod super::result::test_result::{ TestResult, TestStatus };
+use mod super::result::suite_result::{ SuiteResult };
+use mod super::result::run_result::{ RunResult };
+use mod self::reporter::{ Reporter };
+use mod self::format::{ renderFailure, repeatText };
 
-fn paint(text: str, kind: str, options: RunOptions) -> str {
+fn paint(text: string, kind: string, options: RunOptions) -> string {
     if !options.color {
         return text;
     }
@@ -22,8 +22,8 @@ fn paint(text: str, kind: str, options: RunOptions) -> str {
     return bold(text: text);
 };
 
-fn renderTestLine(result: TestResult, options: RunOptions) -> str {
-    var mut line: str = "";
+fn renderTestLine(result: TestResult, options: RunOptions) -> string {
+    var mut line: string = "";
     if result.status == TestStatus::Passed {
         line = paint(text: "  ✓", kind: "green", options: options) + " " + result.name;
     } else if result.status == TestStatus::Failed {
@@ -38,11 +38,11 @@ fn renderTestLine(result: TestResult, options: RunOptions) -> str {
 };
 
 // Text printed after a suite finishes. Quiet mode prints nothing here.
-fn renderSuite(result: SuiteResult, options: RunOptions) -> str {
+fn renderSuite(result: SuiteResult, options: RunOptions) -> string {
     if options.quiet {
         return "";
     }
-    var mut out: str = "\n" + paint(text: result.name, kind: "bold", options: options) + "\n";
+    var mut out: string = "\n" + paint(text: result.name, kind: "bold", options: options) + "\n";
     if options.verbose {
         out = out + "  (${result.passed} passed, ${result.failed} failed, ${result.skipped} skipped, ${result.duration}ms)\n";
     }
@@ -54,8 +54,8 @@ fn renderSuite(result: SuiteResult, options: RunOptions) -> str {
 };
 
 // Every failure in the run, in order, followed by hook failures.
-fn renderFailures(run: RunResult, options: RunOptions) -> str {
-    var mut out: str = "";
+fn renderFailures(run: RunResult, options: RunOptions) -> string {
+    var mut out: string = "";
     for suite in run.suites {
         for test in suite.testResults {
             for failure in test.failures {
@@ -69,8 +69,8 @@ fn renderFailures(run: RunResult, options: RunOptions) -> str {
     return out;
 };
 
-fn renderSummary(run: RunResult, options: RunOptions) -> str {
-    var mut out: str = "\n" + repeatText(text: "─", count: 28) + "\n\n";
+fn renderSummary(run: RunResult, options: RunOptions) -> string {
+    var mut out: string = "\n" + repeatText(text: "─", count: 28) + "\n\n";
     out = out + paint(text: "${run.passed} passed", kind: "green", options: options) + "\n";
     if run.failed > 0 {
         out = out + paint(text: "${run.failed} failed", kind: "red", options: options) + "\n";
@@ -85,12 +85,12 @@ fn renderSummary(run: RunResult, options: RunOptions) -> str {
     return out;
 };
 
-fn renderRun(run: RunResult, options: RunOptions) -> str {
+fn renderRun(run: RunResult, options: RunOptions) -> string {
     return renderFailures(run: run, options: options) + renderSummary(run: run, options: options);
 };
 
-fn renderListing(suites: List<TestSuite>) -> str {
-    var mut out: str = "";
+fn renderListing(suites: List<TestSuite>) -> string {
+    var mut out: string = "";
     var mut first: bool = true;
     for suite in suites {
         if !first {
@@ -106,7 +106,7 @@ fn renderListing(suites: List<TestSuite>) -> str {
 };
 
 fn printSuite(result: SuiteResult, options: RunOptions) -> void {
-    var text: str = renderSuite(result: result, options: options);
+    var text: string = renderSuite(result: result, options: options);
     if text.length() > 0 {
         print(value: text);
     }

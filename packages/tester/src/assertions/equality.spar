@@ -1,5 +1,5 @@
-import { Failure } from "../result/failure.spar";
-import {
+use mod super::result::failure::{ Failure };
+use mod super::result::value::{
     Value,
     intValue,
     floatValue,
@@ -9,14 +9,14 @@ import {
     floatListValue,
     boolListValue,
     strListValue
-} from "../result/value.spar";
-import { failNow } from "../core/context.spar";
+};
+use mod super::core::context::{ failNow };
 
 // Spar cannot compare structs or lists with `==` and generic code cannot
 // compare at all, so there is one typed assertion per supported type.
 // `assertEqual` is int; the others carry their type in the name.
 
-fn mismatch(assertion: str, message: str, expected: Value, actual: Value) -> void {
+fn mismatch(assertion: string, message: string, expected: Value, actual: Value) -> void {
     failNow(failure: Failure(
         assertion: assertion,
         message: message,
@@ -26,42 +26,42 @@ fn mismatch(assertion: str, message: str, expected: Value, actual: Value) -> voi
     return;
 };
 
-fn assertEqual(actual: int, expected: int, message: str = "") -> void {
+fn assertEqual(actual: int, expected: int, message: string = "") -> void {
     if actual != expected {
         mismatch(assertion: "assertEqual", message: message, expected: intValue(value: expected), actual: intValue(value: actual));
     }
     return;
 };
 
-fn assertNotEqual(actual: int, expected: int, message: str = "") -> void {
+fn assertNotEqual(actual: int, expected: int, message: string = "") -> void {
     if actual == expected {
         mismatch(assertion: "assertNotEqual", message: message, expected: intValue(value: expected), actual: intValue(value: actual));
     }
     return;
 };
 
-fn assertEqualStr(actual: str, expected: str, message: str = "") -> void {
+fn assertEqualStr(actual: string, expected: string, message: string = "") -> void {
     if actual != expected {
         mismatch(assertion: "assertEqualStr", message: message, expected: strValue(value: expected), actual: strValue(value: actual));
     }
     return;
 };
 
-fn assertNotEqualStr(actual: str, expected: str, message: str = "") -> void {
+fn assertNotEqualStr(actual: string, expected: string, message: string = "") -> void {
     if actual == expected {
         mismatch(assertion: "assertNotEqualStr", message: message, expected: strValue(value: expected), actual: strValue(value: actual));
     }
     return;
 };
 
-fn assertEqualBool(actual: bool, expected: bool, message: str = "") -> void {
+fn assertEqualBool(actual: bool, expected: bool, message: string = "") -> void {
     if actual != expected {
         mismatch(assertion: "assertEqualBool", message: message, expected: boolValue(value: expected), actual: boolValue(value: actual));
     }
     return;
 };
 
-fn assertNotEqualBool(actual: bool, expected: bool, message: str = "") -> void {
+fn assertNotEqualBool(actual: bool, expected: bool, message: string = "") -> void {
     if actual == expected {
         mismatch(assertion: "assertNotEqualBool", message: message, expected: boolValue(value: expected), actual: boolValue(value: actual));
     }
@@ -69,7 +69,7 @@ fn assertNotEqualBool(actual: bool, expected: bool, message: str = "") -> void {
 };
 
 // Floats match when they differ by at most `tolerance` (default exact).
-fn assertEqualFloat(actual: float, expected: float, tolerance: float = 0.0, message: str = "") -> void {
+fn assertEqualFloat(actual: float, expected: float, tolerance: float = 0.0, message: string = "") -> void {
     var mut diff: float = actual - expected;
     if diff < 0.0 {
         diff = 0.0 - diff;
@@ -94,7 +94,7 @@ fn sameInts(left: List<int>, right: List<int>) -> bool {
     return true;
 };
 
-fn sameStrs(left: List<str>, right: List<str>) -> bool {
+fn sameStrs(left: List<string>, right: List<string>) -> bool {
     if left.length() != right.length() {
         return false;
     }
@@ -136,28 +136,28 @@ fn sameBools(left: List<bool>, right: List<bool>) -> bool {
     return true;
 };
 
-fn assertEqualInts(actual: List<int>, expected: List<int>, message: str = "") -> void {
+fn assertEqualInts(actual: List<int>, expected: List<int>, message: string = "") -> void {
     if !sameInts(left: actual, right: expected) {
         mismatch(assertion: "assertEqualInts", message: message, expected: intListValue(value: expected), actual: intListValue(value: actual));
     }
     return;
 };
 
-fn assertEqualStrs(actual: List<str>, expected: List<str>, message: str = "") -> void {
+fn assertEqualStrs(actual: List<string>, expected: List<string>, message: string = "") -> void {
     if !sameStrs(left: actual, right: expected) {
         mismatch(assertion: "assertEqualStrs", message: message, expected: strListValue(value: expected), actual: strListValue(value: actual));
     }
     return;
 };
 
-fn assertEqualFloats(actual: List<float>, expected: List<float>, message: str = "") -> void {
+fn assertEqualFloats(actual: List<float>, expected: List<float>, message: string = "") -> void {
     if !sameFloats(left: actual, right: expected) {
         mismatch(assertion: "assertEqualFloats", message: message, expected: floatListValue(value: expected), actual: floatListValue(value: actual));
     }
     return;
 };
 
-fn assertEqualBools(actual: List<bool>, expected: List<bool>, message: str = "") -> void {
+fn assertEqualBools(actual: List<bool>, expected: List<bool>, message: string = "") -> void {
     if !sameBools(left: actual, right: expected) {
         mismatch(assertion: "assertEqualBools", message: message, expected: boolListValue(value: expected), actual: boolListValue(value: actual));
     }

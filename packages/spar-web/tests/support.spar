@@ -1,16 +1,16 @@
-import { Context } from "../src/http/context.spar";
-import { Response } from "../src/http/response.spar";
-import { HttpMethod, Request, makeRequest } from "../src/http/request.spar";
-import { WebError } from "../src/error/web_error.spar";
-import { Route } from "../src/routing/route.spar";
-import { App, Server } from "../src/app/app.spar";
+use mod super::src::http::context::{ Context };
+use mod super::src::http::response::{ Response };
+use mod super::src::http::request::{ HttpMethod, Request, makeRequest };
+use mod super::src::error::web_error::{ WebError };
+use mod super::src::routing::route::{ Route };
+use mod super::src::app::app::{ App, Server };
 
 fn okText(ctx: Context) -> Response {
     return Response.text(value: "ok");
 };
 
 fn echoParams(ctx: Context) -> Response {
-    var mut parts: List<str> = [];
+    var mut parts: List<string> = [];
     for key in ctx.params.keys() {
         parts.append(value: key + "=" + ctx.param(name: key));
     }
@@ -29,17 +29,17 @@ fn build(app: App) -> Server {
     return compiled.unwrap();
 };
 
-fn call(server: Server, method: HttpMethod, target: str, body: str = "", headers: Map<str, str> = {}) -> Response {
+fn call(server: Server, method: HttpMethod, target: string, body: string = "", headers: Map<string, string> = {}) -> Response {
     return server.handle(request: makeRequest(method: method, target: target, body: body, headers: headers));
 };
 
-fn get(server: Server, target: str) -> Response {
+fn get(server: Server, target: string) -> Response {
     return call(server: server, method: HttpMethod::Get, target: target);
 };
 
 // Map literals cannot have keys like Access-Control-Request-Method.
-fn hdrs(k1: str, v1: str, k2: str = "", v2: str = "", k3: str = "", v3: str = "") -> Map<str, str> {
-    var mut out: Map<str, str> = {};
+fn hdrs(k1: string, v1: string, k2: string = "", v2: string = "", k3: string = "", v3: string = "") -> Map<string, string> {
+    var mut out: Map<string, string> = {};
     out.insert(key: k1, value: v1);
     if !k2.isEmpty() { out.insert(key: k2, value: v2); }
     if !k3.isEmpty() { out.insert(key: k3, value: v3); }

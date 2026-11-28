@@ -1,15 +1,15 @@
 // TCP transport primitives. HTTP request parsing and routing belong in a separate Spar library.
-import nativeTcp;
+use mod nativeTcp;
 
-fn listen(address: str) -> TcpListenerHandle {
+fn listen(address: string) -> TcpListenerHandle {
     return nativeTcp.listen(address: address);
 };
 
-fn listenTls(address: str, certPath: str, keyPath: str) -> TcpListenerHandle {
+fn listenTls(address: string, certPath: string, keyPath: string) -> TcpListenerHandle {
     return nativeTcp.listenTls(address: address, certPath: certPath, keyPath: keyPath);
 };
 
-fn localAddress(listener: TcpListenerHandle) -> str {
+fn localAddress(listener: TcpListenerHandle) -> string {
     return nativeTcp.localAddress(listener: listener);
 };
 
@@ -21,7 +21,7 @@ fn acceptTimeout(listener: TcpListenerHandle, millis: int) -> TcpConnectionHandl
     return nativeTcp.acceptTimeout(listener: listener, millis: millis);
 };
 
-fn peerAddress(connection: TcpConnectionHandle) -> str {
+fn peerAddress(connection: TcpConnectionHandle) -> string {
     return nativeTcp.peerAddress(connection: connection);
 };
 
@@ -39,7 +39,7 @@ fn writeBytes(connection: TcpConnectionHandle, data: Bytes) -> void {
     return;
 };
 
-fn writeText(connection: TcpConnectionHandle, text: str) -> void {
+fn writeText(connection: TcpConnectionHandle, text: string) -> void {
     nativeTcp.writeText(connection: connection, text: text);
     return;
 };
@@ -54,15 +54,15 @@ fn closeListener(listener: TcpListenerHandle) -> void {
     return;
 };
 
-fn connect(address: str, timeoutMillis: int) -> TcpConnectionHandle {
+fn connect(address: string, timeoutMillis: int) -> TcpConnectionHandle {
     return nativeTcp.connect(address: address, timeoutMillis: timeoutMillis);
 };
 
-fn connectTls(address: str, serverName: str, caCertPath: str, timeoutMillis: int) -> TcpConnectionHandle {
+fn connectTls(address: string, serverName: string, caCertPath: string, timeoutMillis: int) -> TcpConnectionHandle {
     return nativeTcp.connectTls(address: address, serverName: serverName, caCertPath: caCertPath, timeoutMillis: timeoutMillis);
 };
 
-fn connectionLocalAddress(connection: TcpConnectionHandle) -> str {
+fn connectionLocalAddress(connection: TcpConnectionHandle) -> string {
     return nativeTcp.connectionLocalAddress(connection: connection);
 };
 
@@ -109,7 +109,7 @@ fn socketSetSendBufferSize(handle: TcpSocketHandle, size: int) -> void {
     return;
 };
 
-fn socketBind(handle: TcpSocketHandle, address: str) -> void {
+fn socketBind(handle: TcpSocketHandle, address: string) -> void {
     nativeTcp.socketBind(handle: handle, address: address);
     return;
 };
@@ -118,7 +118,7 @@ fn socketListen(handle: TcpSocketHandle, backlog: int) -> TcpListenerHandle {
     return nativeTcp.socketListen(handle: handle, backlog: backlog);
 };
 
-fn socketConnect(handle: TcpSocketHandle, address: str, timeoutMillis: int) -> TcpConnectionHandle {
+fn socketConnect(handle: TcpSocketHandle, address: string, timeoutMillis: int) -> TcpConnectionHandle {
     return nativeTcp.socketConnect(handle: handle, address: address, timeoutMillis: timeoutMillis);
 };
 
@@ -168,23 +168,23 @@ fn setSendBufferSize(connection: TcpConnectionHandle, size: int) -> void {
     return;
 };
 
-fn pendingError(connection: TcpConnectionHandle) -> str {
+fn pendingError(connection: TcpConnectionHandle) -> string {
     return nativeTcp.pendingError(connection: connection);
 };
 
-fn addressIp(address: str) -> str {
+fn addressIp(address: string) -> string {
     return nativeTcp.addressIp(address: address);
 };
 
-fn addressPort(address: str) -> int {
+fn addressPort(address: string) -> int {
     return nativeTcp.addressPort(address: address);
 };
 
-fn addressIsIpv6(address: str) -> bool {
+fn addressIsIpv6(address: string) -> bool {
     return nativeTcp.addressIsIpv6(address: address);
 };
 
-fn resolveFirst(host: str, port: int) -> str {
+fn resolveFirst(host: string, port: int) -> string {
     return nativeTcp.resolveFirst(host: host, port: port);
 };
 
@@ -200,22 +200,22 @@ fn writeAll(connection: TcpConnectionHandle, data: Bytes) -> void {
 };
 
 struct SocketAddress {
-    ip: str;
+    ip: string;
     port: int;
 };
 
-fn parseSocketAddress(value: str) -> SocketAddress {
+fn parseSocketAddress(value: string) -> SocketAddress {
     return SocketAddress(ip: addressIp(address: value), port: addressPort(address: value));
 };
 
-fn formatSocketAddress(value: SocketAddress) -> str {
+fn formatSocketAddress(value: SocketAddress) -> string {
     if value.ip.indexOf(needle: ":").isSome() {
         return "[${value.ip}]:${value.port}";
     }
     return "${value.ip}:${value.port}";
 };
 
-fn resolveAddress(host: str, port: int) -> SocketAddress {
+fn resolveAddress(host: string, port: int) -> SocketAddress {
     return parseSocketAddress(value: resolveFirst(host: host, port: port));
 };
 
@@ -240,7 +240,7 @@ fn writeBuffer(connection: TcpConnectionHandle, buffer: Buffer, count: int) -> v
     return;
 };
 
-fn resolveAll(host: str, port: int) -> DnsResultHandle {
+fn resolveAll(host: string, port: int) -> DnsResultHandle {
     return nativeTcp.resolveAll(host: host, port: port);
 };
 
@@ -248,11 +248,11 @@ fn resolvedCount(result: DnsResultHandle) -> int {
     return nativeTcp.resolvedCount(result: result);
 };
 
-fn resolvedAddress(result: DnsResultHandle, index: int) -> str {
+fn resolvedAddress(result: DnsResultHandle, index: int) -> string {
     return nativeTcp.resolvedAddress(result: result, index: index);
 };
 
-fn resolveAddresses(host: str, port: int) -> [SocketAddress] {
+fn resolveAddresses(host: string, port: int) -> [SocketAddress] {
     var result = resolveAll(host: host, port: port);
     var mut addresses: [SocketAddress] = [];
     var mut index: int = 0;
@@ -281,7 +281,7 @@ fn sendBufferSize(connection: TcpConnectionHandle) -> int {
     return nativeTcp.sendBufferSize(connection: connection);
 };
 
-fn sendFile(connection: TcpConnectionHandle, path: str) -> int {
+fn sendFile(connection: TcpConnectionHandle, path: string) -> int {
     return nativeTcp.sendFile(connection: connection, path: path);
 };
 
@@ -310,7 +310,7 @@ fn writeHalfBytes(writer: TcpWriteHalfHandle, data: Bytes) -> void {
     return;
 };
 
-fn writeHalfText(writer: TcpWriteHalfHandle, text: str) -> void {
+fn writeHalfText(writer: TcpWriteHalfHandle, text: string) -> void {
     nativeTcp.writeHalfText(writer: writer, text: text);
     return;
 };
@@ -326,11 +326,11 @@ fn closeWriteHalf(writer: TcpWriteHalfHandle) -> void {
 };
 
 // Reactor-backed sockets. Call from async functions; one pending read per connection.
-fn listenAsync(address: str) -> AsyncTcpListenerHandle {
+fn listenAsync(address: string) -> AsyncTcpListenerHandle {
     return nativeTcp.listenAsync(address: address);
 };
 
-fn asyncListenerLocalAddress(listener: AsyncTcpListenerHandle) -> str {
+fn asyncListenerLocalAddress(listener: AsyncTcpListenerHandle) -> string {
     return nativeTcp.asyncListenerLocalAddress(listener: listener);
 };
 
@@ -344,7 +344,7 @@ fn closeAsyncListener(listener: AsyncTcpListenerHandle) -> void {
     return;
 };
 
-async fn connectAsync(address: str, timeoutMillis: int) -> AsyncTcpConnectionHandle {
+async fn connectAsync(address: string, timeoutMillis: int) -> AsyncTcpConnectionHandle {
     var handle = nativeTcp.newAsyncConnect();
     var connected: int = await nativeTcp.asyncConnect(handle: handle, address: address, timeoutMillis: timeoutMillis);
     return nativeTcp.asyncTakeConnected(handle: handle);

@@ -3,7 +3,7 @@
 This package provides TCP listeners and clients through Spar native ABI 1. The transport is implemented in Rust and exposed through `src/lib.spar`. This repository contains source only. Build the artifact for your host with `bash build-package.sh` (or `./build-package.ps1` on Windows MSVC), then add the package with `spar add tcp path:/absolute/path/to/spar-tcp`. The Spar beta source installer builds it during installation.
 
 ```spar
-import pkg { listen, accept, read, writeText, close, closeListener } from "tcp";
+use pkg tcp::{ listen, accept, read, writeText, close, closeListener };
 
 fn main() -> int {
     var listener = listen(address: "127.0.0.1:8080");
@@ -31,7 +31,7 @@ The [implementation status](TCP_STATUS.md) tracks remaining work against `tcp_re
 Async sockets have separate handle types. Use them from an `async fn`:
 
 ```spar
-import pkg { listenAsync, acceptAsync, readAsync, writeAllAsync, closeAsync, closeAsyncListener } from "tcp";
+use pkg tcp::{ listenAsync, acceptAsync, readAsync, writeAllAsync, closeAsync, closeAsyncListener };
 
 async fn main() -> int {
     var listener = listenAsync(address: "127.0.0.1:8080");

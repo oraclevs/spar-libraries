@@ -1,11 +1,11 @@
-import { Test } from "../src/core/test.spar";
-import { TestSuite } from "../src/core/suite.spar";
-import { RunOptions } from "../src/core/options.spar";
-import { runSuites } from "../src/core/runner.spar";
-import { Reporter } from "../src/reporter/reporter.spar";
-import { RunResult } from "../src/result/run_result.spar";
-import { TestResult, TestStatus } from "../src/result/test_result.spar";
-import { Failure } from "../src/result/failure.spar";
+use mod super::src::core::test::{ Test };
+use mod super::src::core::suite::{ TestSuite };
+use mod super::src::core::options::{ RunOptions };
+use mod super::src::core::runner::{ runSuites };
+use mod super::src::reporter::reporter::{ Reporter };
+use mod super::src::result::run_result::{ RunResult };
+use mod super::src::result::test_result::{ TestResult, TestStatus };
+use mod super::src::result::failure::{ Failure };
 
 // Runs one function as a test under the real runner and returns its result.
 fn runOne(body: fn() -> void) -> TestResult {

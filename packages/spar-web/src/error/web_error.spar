@@ -1,4 +1,4 @@
-import { statusBadRequest, statusNotFound, statusMethodNotAllowed, statusUnauthorized, statusForbidden, statusConflict, statusPayloadTooLarge, statusUnprocessableEntity, statusInternalServerError, statusNotImplemented } from "../http/status.spar";
+use mod super::http::status::{ statusBadRequest, statusNotFound, statusMethodNotAllowed, statusUnauthorized, statusForbidden, statusConflict, statusPayloadTooLarge, statusUnprocessableEntity, statusInternalServerError, statusNotImplemented };
 
 // What went wrong, independent of the status code that reports it.
 export enum WebErrorKind {
@@ -21,12 +21,12 @@ export enum WebErrorKind {
 export struct WebError {
     kind: WebErrorKind = WebErrorKind::Internal;
     status: int = 500;
-    message: str = "";
-    cause: str = "";
-    metadata: Map<str, str> = {};
+    message: string = "";
+    cause: string = "";
+    metadata: Map<string, string> = {};
 };
 
-fn kindName(kind: WebErrorKind) -> str {
+fn kindName(kind: WebErrorKind) -> string {
     if kind == WebErrorKind::NotFound { return "not_found"; }
     if kind == WebErrorKind::MethodNotAllowed { return "method_not_allowed"; }
     if kind == WebErrorKind::BadRequest { return "bad_request"; }
@@ -40,15 +40,15 @@ fn kindName(kind: WebErrorKind) -> str {
     return "internal";
 };
 
-fn notFound(message: str = "Not Found") -> WebError {
+fn notFound(message: string = "Not Found") -> WebError {
     return WebError(kind: WebErrorKind::NotFound, status: statusNotFound, message: message);
 };
 
-fn methodNotAllowed(allow: str) -> WebError {
+fn methodNotAllowed(allow: string) -> WebError {
     return WebError(kind: WebErrorKind::MethodNotAllowed, status: statusMethodNotAllowed, message: "Method Not Allowed", metadata: { allow: allow; });
 };
 
-fn badRequest(message: str, cause: str = "") -> WebError {
+fn badRequest(message: string, cause: string = "") -> WebError {
     return WebError(kind: WebErrorKind::BadRequest, status: statusBadRequest, message: message, cause: cause);
 };
 
@@ -56,36 +56,36 @@ fn payloadTooLarge(limit: int) -> WebError {
     return WebError(kind: WebErrorKind::PayloadTooLarge, status: statusPayloadTooLarge, message: "Request body too large", metadata: { limit: limit.toString(); });
 };
 
-fn validationError(message: str, field: str = "") -> WebError {
+fn validationError(message: string, field: string = "") -> WebError {
     return WebError(kind: WebErrorKind::Validation, status: statusUnprocessableEntity, message: message, metadata: { field: field; });
 };
 
-fn unauthorized(message: str = "Unauthorized") -> WebError {
+fn unauthorized(message: string = "Unauthorized") -> WebError {
     return WebError(kind: WebErrorKind::Unauthorized, status: statusUnauthorized, message: message);
 };
 
-fn forbidden(message: str = "Forbidden") -> WebError {
+fn forbidden(message: string = "Forbidden") -> WebError {
     return WebError(kind: WebErrorKind::Forbidden, status: statusForbidden, message: message);
 };
 
-fn conflict(message: str) -> WebError {
+fn conflict(message: string) -> WebError {
     return WebError(kind: WebErrorKind::Conflict, status: statusConflict, message: message);
 };
 
 // An application-defined failure with any status.
-fn appError(status: int, message: str) -> WebError {
+fn appError(status: int, message: string) -> WebError {
     return WebError(kind: WebErrorKind::Application, status: status, message: message);
 };
 
-fn internalError(message: str, cause: str = "") -> WebError {
+fn internalError(message: string, cause: string = "") -> WebError {
     return WebError(kind: WebErrorKind::Internal, status: statusInternalServerError, message: message, cause: cause);
 };
 
-fn notImplemented(message: str) -> WebError {
+fn notImplemented(message: string) -> WebError {
     return WebError(kind: WebErrorKind::Internal, status: statusNotImplemented, message: message);
 };
 
-fn configError(message: str) -> WebError {
+fn configError(message: string) -> WebError {
     return WebError(kind: WebErrorKind::Config, status: statusInternalServerError, message: message);
 };
 
@@ -93,11 +93,11 @@ fn configError(message: str) -> WebError {
 // SPAR cannot throw user errors and `panic` cannot be caught. A caught runtime
 // error's message is readable, so a WebError is smuggled through Result.expect
 // and decoded again by the app's error boundary. Only this section knows that.
-fn marker() -> str {
+fn marker() -> string {
     return "@@sparweb@@";
 };
 
-fn kindFromName(name: str) -> WebErrorKind {
+fn kindFromName(name: string) -> WebErrorKind {
     if name == "not_found" { return WebErrorKind::NotFound; }
     if name == "method_not_allowed" { return WebErrorKind::MethodNotAllowed; }
     if name == "bad_request" { return WebErrorKind::BadRequest; }
@@ -113,32 +113,32 @@ fn kindFromName(name: str) -> WebErrorKind {
 
 // Stops the current handler. Must run under the app's error boundary.
 fn raise(error: WebError) -> void {
-    var carrier: Result<int, str> = err<int, str>(error: "web error");
+    var carrier: Result<int, string> = err<int, string>(error: "web error");
     var unused: int = carrier.expect(message: marker() + kindName(kind: error.kind) + "|" + error.status.toString() + "|" + error.message.replace(from: "|", to: "/"));
     return;
 };
 
 // Rebuilds a WebError from a caught runtime error message. Runtime errors that
 // were not raised through `raise` become Internal.
-fn errorFromCaught(caught: str) -> WebError {
-    var parts: List<str> = caught.split(separator: marker());
+fn errorFromCaught(caught: string) -> WebError {
+    var parts: List<string> = caught.split(separator: marker());
     if parts.length() < 2 {
         return internalError(message: "Internal Server Error", cause: caught);
     }
-    var fields: List<str> = parts.get(index: 1).unwrap().split(separator: "|");
+    var fields: List<string> = parts.get(index: 1).unwrap().split(separator: "|");
     if fields.length() < 3 {
         return internalError(message: "Internal Server Error", cause: caught);
     }
     var mut status: int = 500;
-    var raw: str = fields[1];
+    var raw: string = fields[1];
     if raw.length() == 3 {
         status = parseStatus(text: raw);
     }
     return WebError(kind: kindFromName(name: fields[0]), status: status, message: fields[2]);
 };
 
-fn parseStatus(text: str) -> int {
-    var digits: str = "0123456789";
+fn parseStatus(text: string) -> int {
+    var digits: string = "0123456789";
     var mut value: int = 0;
     var mut i: int = 0;
     while i < text.length() {

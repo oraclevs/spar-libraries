@@ -1,22 +1,22 @@
-import { Failure } from "../result/failure.spar";
-import { strValue } from "../result/value.spar";
-import { failNow } from "../core/context.spar";
+use mod super::result::failure::{ Failure };
+use mod super::result::value::{ strValue };
+use mod super::core::context::{ failNow };
 
-fn assertStringContains(actual: str, needle: str, message: str = "") -> void {
+fn assertStringContains(actual: string, needle: string, message: string = "") -> void {
     if !actual.contains(needle: needle) {
         failNow(failure: Failure(assertion: "assertStringContains", message: message, expected: strValue(value: needle), actual: strValue(value: actual)));
     }
     return;
 };
 
-fn assertStartsWith(actual: str, prefix: str, message: str = "") -> void {
+fn assertStartsWith(actual: string, prefix: string, message: string = "") -> void {
     if !actual.startsWith(prefix: prefix) {
         failNow(failure: Failure(assertion: "assertStartsWith", message: message, expected: strValue(value: prefix), actual: strValue(value: actual)));
     }
     return;
 };
 
-fn assertEndsWith(actual: str, suffix: str, message: str = "") -> void {
+fn assertEndsWith(actual: string, suffix: string, message: string = "") -> void {
     if !actual.endsWith(suffix: suffix) {
         failNow(failure: Failure(assertion: "assertEndsWith", message: message, expected: strValue(value: suffix), actual: strValue(value: actual)));
     }

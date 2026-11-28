@@ -1,15 +1,15 @@
-import { Cli } from "../src/config/cli.spar";
-import { SubCommand } from "../src/config/command.spar";
-import { ArgOption } from "../src/config/option.spar";
-import { Flag } from "../src/config/flag.spar";
-import { Positional } from "../src/config/positional.spar";
-import { Choice } from "../src/config/choice.spar";
-import { HelpConfig } from "../src/config/help.spar";
-import { CliSettings } from "../src/config/settings.spar";
-import { ParseError, ParseErrorKind } from "../src/result/parse_error.spar";
-import { renderHelp } from "../src/help/renderer.spar";
-import { renderUsage } from "../src/help/usage.spar";
-import {
+use mod super::src::config::cli::{ Cli };
+use mod super::src::config::command::{ SubCommand };
+use mod super::src::config::option::{ ArgOption };
+use mod super::src::config::flag::{ Flag };
+use mod super::src::config::positional::{ Positional };
+use mod super::src::config::choice::{ Choice };
+use mod super::src::config::help::{ HelpConfig };
+use mod super::src::config::settings::{ CliSettings };
+use mod super::src::result::parse_error::{ ParseError, ParseErrorKind };
+use mod super::src::help::renderer::{ renderHelp };
+use mod super::src::help::usage::{ renderUsage };
+use mod self::support::{
     check,
     checkEq,
     report,
@@ -17,7 +17,7 @@ import {
     succeeds,
     failsWith,
     errorOf
-} from "./support.spar";
+};
 
 fn sample() -> Cli {
     return Cli(
@@ -72,7 +72,7 @@ fn sample() -> Cli {
 fn rendering() -> int {
     var mut failed: int = 0;
     var cli: Cli = sample();
-    var text: str = renderHelp(cli: cli, path: []);
+    var text: string = renderHelp(cli: cli, path: []);
     failed = failed + check(
         label: "about line",
         condition: text.contains(needle: "A package tool"),
@@ -124,7 +124,7 @@ fn rendering() -> int {
         label: "hidden command stays hidden",
         condition: !text.contains(needle: "Hidden command"),
     );
-    var sub: str = renderHelp(cli: cli, path: ["add"]);
+    var sub: string = renderHelp(cli: cli, path: ["add"]);
     failed = failed + check(
         label: "subcommand usage",
         condition: sub.contains(needle: "Usage: spa add [OPTIONS] <NAME>"),

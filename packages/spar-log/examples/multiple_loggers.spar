@@ -1,5 +1,5 @@
-import { Logger } from "../src/core/logger.spar";
-import { LoggerConfig } from "../src/core/config.spar";
+use mod super::src::core::logger::{ Logger };
+use mod super::src::core::config::{ LoggerConfig };
 
 fn main() -> int {
     var root: Logger = Logger(name: "compiler", config: LoggerConfig());

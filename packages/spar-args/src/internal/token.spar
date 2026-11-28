@@ -13,7 +13,7 @@ export enum TokenKind {
 // `raw` is always the original text.
 export struct Token {
     kind: TokenKind;
-    raw: str;
-    name: str = "";
-    attached: Option<str> = none();
+    raw: string;
+    name: string = "";
+    attached: Option<string> = none();
 };

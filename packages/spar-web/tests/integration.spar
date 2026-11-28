@@ -4,31 +4,31 @@
 // main first and each Test closes over its observed response.
 //
 //   spar exec tests/integration.spar
-import pkg { Test } from "test/core/test";
-import pkg { TestSuite } from "test/core/suite";
-import pkg { assertTrue } from "test/assertions/basic";
-import pkg { assertEqual, assertEqualStr } from "test/assertions/equality";
-import pkg { assertStringContains } from "test/assertions/strings";
-import pkg { runMain } from "test/cli/runner";
-import pkg { HttpResponse, request } from "std/http";
-import pkg { spawn, kill, wait } from "std/process";
-import pkg { sleepMillis } from "std/time";
-import pkg { println } from "std/io";
+use pkg test::core::test::{ Test };
+use pkg test::core::suite::{ TestSuite };
+use pkg test::assertions::basic::{ assertTrue };
+use pkg test::assertions::equality::{ assertEqual, assertEqualStr };
+use pkg test::assertions::strings::{ assertStringContains };
+use pkg test::cli::runner::{ runMain };
+use pkg std::http::{ HttpResponse, request };
+use pkg std::process::{ spawn, kill, wait };
+use pkg std::time::{ sleepMillis };
+use pkg std::io::{ println };
 
 const port: int = 18431;
 
 struct Probe {
-    name: str = "";
+    name: string = "";
     status: int = 0;
-    body: str = "";
-    headers: Map<str, str> = {};
+    body: string = "";
+    headers: Map<string, string> = {};
 };
 
-fn base() -> str {
+fn base() -> string {
     return "http://127.0.0.1:" + port.toString();
 };
 
-async fn probe(name: str, method: str, path: str, body: str = "", headers: Map<str, str> = {}) -> Probe {
+async fn probe(name: string, method: string, path: string, body: string = "", headers: Map<string, string> = {}) -> Probe {
     var res: HttpResponse = await request(method: method, url: base() + path, body: body, headers: headers);
     return Probe(name: name, status: res.status, body: res.body, headers: res.headers);
 };
@@ -47,23 +47,23 @@ async fn waitUntilUp() -> bool {
     return false;
 };
 
-fn one(name: str, value: str) -> Map<str, str> {
-    var mut m: Map<str, str> = {};
+fn one(name: string, value: string) -> Map<string, string> {
+    var mut m: Map<string, string> = {};
     m.insert(key: name, value: value);
     return m;
 };
 
-fn two(a: str, b: str, c: str, d: str) -> Map<str, str> {
-    var mut m: Map<str, str> = one(name: a, value: b);
+fn two(a: string, b: string, c: string, d: string) -> Map<string, string> {
+    var mut m: Map<string, string> = one(name: a, value: b);
     m.insert(key: c, value: d);
     return m;
 };
 
-fn header(p: Probe, name: str) -> str {
+fn header(p: Probe, name: string) -> string {
     return p.headers.getOr(key: name, fallback: "");
 };
 
-fn check(p: Probe, status: int, bodyHas: str) -> Test {
+fn check(p: Probe, status: int, bodyHas: string) -> Test {
     return Test(name: p.name, run: fn() -> void {
         assertEqual(actual: p.status, expected: status);
         assertStringContains(actual: p.body, needle: bodyHas);

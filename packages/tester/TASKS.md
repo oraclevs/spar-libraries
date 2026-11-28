@@ -4,7 +4,7 @@ Source of truth for progress. A box is ticked only after it ran for real.
 
 ## Milestone 1 — Foundation
 - [x] inspect SPAR (spar 0.6.4): structs, fn values, imports, errors, time, exit, terminal
-- [x] inspect package structure (`spar.package.spar`, `spar add`, `import pkg`)
+- [x] inspect package structure (`SparManifest.spar`, `spar add`, `import pkg`)
 - [x] inspect argument-parser library (`../argparser`, added as dependency `args`)
 - [x] public API + core structs
 

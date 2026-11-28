@@ -1,7 +1,7 @@
-import { LogLevel } from "./level.spar";
-import { LogRecord } from "./record.spar";
-import { Sink, SinkKind, consoleSink } from "../sink/sink.spar";
-import pkg { nowMillis } from "std/time";
+use mod self::level::{ LogLevel };
+use mod self::record::{ LogRecord };
+use mod super::sink::sink::{ Sink, SinkKind, consoleSink };
+use pkg std::time::{ nowMillis };
 
 fn acceptAll(record: LogRecord) -> bool {
     return true;
@@ -23,12 +23,12 @@ export struct LoggerConfig {
 };
 
 // Returns a list of problems; empty means valid.
-fn validateConfig(config: LoggerConfig) -> List<str> {
-    var mut problems: List<str> = [];
+fn validateConfig(config: LoggerConfig) -> List<string> {
+    var mut problems: List<string> = [];
     if config.sinks.length() == 0 {
         problems.append(value: "no sinks configured");
     }
-    var mut seen: List<str> = [];
+    var mut seen: List<string> = [];
     for sink in config.sinks {
         if sink.kind == SinkKind::File {
             if sink.path == "" {

@@ -39,7 +39,7 @@ constants, ownership rules. The SDKs may improve without touching the ABI.
 | Threads | Runtime is not globally locked; contexts are per task. `Value` is `Send`. No GIL exists. | `SparEnv` is call-scoped and thread-affine. Native kernels may run on their own threads without any runtime lock. No GIL concept in the ABI. |
 | Async | `NativeExecutionKind::Async`, promises, scheduler in `runtime/scheduler.rs`. | Async native functions are described in the descriptor; completion is delivered through a state-machine handle. |
 | Dynamic loading | None existed. `libloading` is available. | New loader in `spar/src/native_module/`. |
-| Packages | `spar.package.spar` manifest, lockfile, store, locator. | Native artifacts are declared in the manifest (`native` section) in a later phase; the loader itself takes an explicit path first. |
+| Packages | `SparManifest.spar` manifest, lockfile, store, locator. | Native artifacts are declared in the manifest (`native` section) in a later phase; the loader itself takes an explicit path first. |
 
 ## Decisions (short ADRs)
 

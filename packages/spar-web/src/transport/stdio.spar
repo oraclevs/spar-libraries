@@ -1,11 +1,11 @@
-import pkg { print } from "std/io";
-import pkg { readAll } from "std/io";
-import { Request, parseRequest } from "../http/request.spar";
-import { Response } from "../http/response.spar";
-import { statusBadRequest, reasonPhrase } from "../http/status.spar";
-import { WebError, badRequest } from "../error/web_error.spar";
-import { Server } from "../app/app.spar";
-import { indexIn, cr, crlf } from "../internal/utils.spar";
+use pkg std::io::{ print };
+use pkg std::io::{ readAll };
+use mod super::http::request::{ Request, parseRequest };
+use mod super::http::response::{ Response };
+use mod super::http::status::{ statusBadRequest, reasonPhrase };
+use mod super::error::web_error::{ WebError, badRequest };
+use mod super::app::app::{ Server };
+use mod super::internal::utils::{ indexIn, cr, crlf };
 
 // One HTTP/1.1 request on stdin, one response on stdout. This is the only
 // transport SPAR can offer today (no native listener): put a TCP front end in
@@ -13,14 +13,14 @@ import { indexIn, cr, crlf } from "../internal/utils.spar";
 // after the blank line; the front end is expected to have read Content-Length
 // bytes and closed stdin.
 
-fn parseHeaderLines(lines: List<str>) -> Map<str, str> {
-    var mut headers: Map<str, str> = {};
+fn parseHeaderLines(lines: List<string>) -> Map<string, string> {
+    var mut headers: Map<string, string> = {};
     for line in lines {
         var cut: int = indexIn(table: line, needle: ":");
         if cut > 0 {
-            var name: str = line.substring(start: 0, end: some<int>(value: cut)).trim().toLowerCase();
-            var val: str = line.substring(start: cut + 1, end: none<int>()).trim();
-            var prior: str = headers.getOr(key: name, fallback: "");
+            var name: string = line.substring(start: 0, end: some<int>(value: cut)).trim().toLowerCase();
+            var val: string = line.substring(start: cut + 1, end: none<int>()).trim();
+            var prior: string = headers.getOr(key: name, fallback: "");
             if prior.isEmpty() {
                 headers.insert(key: name, value: val);
             } else {
@@ -33,8 +33,8 @@ fn parseHeaderLines(lines: List<str>) -> Map<str, str> {
 
 // Parses raw HTTP text into a Request. Malformed input is a 400 (501 for
 // unknown methods), never an exception.
-fn parseHttpRequest(raw: str, remote: str = "") -> Result<Request, WebError> {
-    var mut blank: str = crlf() + crlf();
+fn parseHttpRequest(raw: string, remote: string = "") -> Result<Request, WebError> {
+    var mut blank: string = crlf() + crlf();
     var mut sepLen: int = 4;
     var mut split: Option<int> = raw.indexOf(needle: blank);
     if split.isNone() {
@@ -42,25 +42,25 @@ fn parseHttpRequest(raw: str, remote: str = "") -> Result<Request, WebError> {
         sepLen = 2;
         split = raw.indexOf(needle: blank);
     }
-    var mut head: str = raw;
-    var mut body: str = "";
+    var mut head: string = raw;
+    var mut body: string = "";
     if split.isSome() {
         head = raw.substring(start: 0, end: some<int>(value: split.unwrap()));
         body = raw.substring(start: split.unwrap() + sepLen, end: none<int>());
     }
-    var lines: List<str> = head.replace(from: cr(), to: "").split(separator: "\n");
-    var parts: List<str> = lines[0].split(separator: " ");
+    var lines: List<string> = head.replace(from: cr(), to: "").split(separator: "\n");
+    var parts: List<string> = lines[0].split(separator: " ");
     if parts.length() != 3 || !parts[2].startsWith(prefix: "HTTP/1.") {
         return err<Request, WebError>(error: badRequest(message: "Malformed request line"));
     }
-    var headers: Map<str, str> = parseHeaderLines(lines: lines.skip(count: 1));
+    var headers: Map<string, string> = parseHeaderLines(lines: lines.skip(count: 1));
     return parseRequest(method: parts[0], target: parts[1], headers: headers, body: body, remote: remote);
 };
 
 // Status line, headers, blank line, body. Every response closes the
 // connection; the TCP front end supplies Content-Length.
-fn serializeResponse(response: Response) -> str {
-    var mut out: str = "HTTP/1.1 " + response.status.toString() + " " + reasonPhrase(code: response.status) + crlf();
+fn serializeResponse(response: Response) -> string {
+    var mut out: string = "HTTP/1.1 " + response.status.toString() + " " + reasonPhrase(code: response.status) + crlf();
     for entry in response.headers.entries() {
         out = out + entry.key + ": " + entry.value + crlf();
     }

@@ -1,4 +1,4 @@
-import { Failure } from "./failure.spar";
+use mod self::failure::{ Failure };
 
 export enum TestStatus {
     Passed,
@@ -7,7 +7,7 @@ export enum TestStatus {
 };
 
 export struct TestResult {
-    name: str;
+    name: string;
     status: TestStatus = TestStatus::Passed;
     duration: int = 0;
     failures: List<Failure> = [];

@@ -1,25 +1,25 @@
-import { Choice } from "./choice.spar";
-import { ValueSpec } from "./value_spec.spar";
+use mod self::choice::{ Choice };
+use mod self::value_spec::{ ValueSpec };
 
 // An argument that takes a value: `--output file`, `-o file`, `--output=file`.
 // `name` is the key used to read the value from the matches. `short` is a
 // single character without the dash; empty means none.
 export struct ArgOption {
-    name: str;
-    short: str = "";
-    long: str = "";
-    aliases: List<str> = [];
-    help: str = "";
-    longHelp: str = "";
-    valueName: str = "";
+    name: string;
+    short: string = "";
+    long: string = "";
+    aliases: List<string> = [];
+    help: string = "";
+    longHelp: string = "";
+    valueName: string = "";
     value: ValueSpec = ValueSpec();
     required: bool = false;
     repeatable: bool = false;
-    defaultValues: List<str> = [];
+    defaultValues: List<string> = [];
     choices: List<Choice> = [];
-    requires: List<str> = [];
-    conflictsWith: List<str> = [];
+    requires: List<string> = [];
+    conflictsWith: List<string> = [];
     hidden: bool = false;
     global: bool = false;
-    deprecated: str = "";
+    deprecated: string = "";
 };

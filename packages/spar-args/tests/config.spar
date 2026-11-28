@@ -1,19 +1,19 @@
-import { Cli } from "../src/config/cli.spar";
-import { SubCommand } from "../src/config/command.spar";
-import { ArgOption } from "../src/config/option.spar";
-import { Flag } from "../src/config/flag.spar";
-import { Positional } from "../src/config/positional.spar";
-import { ArgGroup } from "../src/config/group.spar";
-import { ParseError, ParseErrorKind } from "../src/result/parse_error.spar";
-import { checkCli } from "../src/parser/validate.spar";
-import {
+use mod super::src::config::cli::{ Cli };
+use mod super::src::config::command::{ SubCommand };
+use mod super::src::config::option::{ ArgOption };
+use mod super::src::config::flag::{ Flag };
+use mod super::src::config::positional::{ Positional };
+use mod super::src::config::group::{ ArgGroup };
+use mod super::src::result::parse_error::{ ParseError, ParseErrorKind };
+use mod super::src::parser::validate::{ checkCli };
+use mod self::support::{
     check,
     report,
     failsWith,
     errorOf
-} from "./support.spar";
+};
 
-fn mentions(problems: List<str>, text: str) -> bool {
+fn mentions(problems: List<string>, text: string) -> bool {
     for problem in problems {
         if problem.contains(needle: text) {
             return true;

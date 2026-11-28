@@ -1,4 +1,4 @@
-import pkg {
+use pkg tcp::{
     listen,
     listenTls,
     accept,
@@ -6,32 +6,32 @@ import pkg {
     setReadTimeout,
     read,
     writeText
-} from "tcp";
+};
 
 export struct ServerRequest {
-    method: str;
-    target: str;
-    version: str;
-    headers: Map<str, str> = { };
-    body: str = "";
+    method: string;
+    target: string;
+    version: string;
+    headers: Map<string, string> = { };
+    body: string = "";
 };
 
 export struct ServerResponse {
     status: int = 200;
-    reason: str = "OK";
-    contentType: str = "text/plain; charset=utf-8";
-    headers: Map<str, str> = { };
-    body: str = "";
+    reason: string = "OK";
+    contentType: string = "text/plain; charset=utf-8";
+    headers: Map<string, string> = { };
+    body: string = "";
 };
 
-fn decimal(text: str) -> int {
+fn decimal(text: string) -> int {
     var mut result: int = 0;
     var mut i: int = 0;
     if text.length() == 0 {
         panic(message: "empty Content-Length");
     }
     while i < text.length() {
-        var digit: str = text.substring(start: i, end: some(value: i + 1));
+        var digit: string = text.substring(start: i, end: some(value: i + 1));
         var mut value: int = -1;
         if digit == "0" {
             value = 0;
@@ -92,19 +92,19 @@ fn readRequest(connection: TcpConnectionHandle) -> ServerRequest {
         }
         raw = raw.concat(other: chunk);
     }
-    var text: str = raw.toUtf8().unwrap();
+    var text: string = raw.toUtf8().unwrap();
     var delimiter: Option<int> = text.indexOf(needle: "\r\n\r\n");
     var headEnd: int = delimiter.unwrap();
     if headEnd > 8192 {
         panic(message: "HTTP headers exceed 8 KiB");
     }
-    var head: str = text.substring(start: 0, end: some(value: headEnd));
-    var lines: List<str> = head.split(separator: "\r\n");
-    var start: List<str> = lines[0].split(separator: " ");
+    var head: string = text.substring(start: 0, end: some(value: headEnd));
+    var lines: List<string> = head.split(separator: "\r\n");
+    var start: List<string> = lines[0].split(separator: " ");
     if start.length() != 3 || start[2] != "HTTP/1.1" {
         panic(message: "expected an HTTP/1.1 request line");
     }
-    var mut headers: Map<str, str> = { };
+    var mut headers: Map<string, string> = { };
     var mut i: int = 1;
     while i < lines.length() {
         var position: Option<int> = lines[i].indexOf(needle: ":");
@@ -112,10 +112,10 @@ fn readRequest(connection: TcpConnectionHandle) -> ServerRequest {
             panic(message: "malformed HTTP header");
         }
         var colon: int = position.unwrap();
-        var name: str = lines[i]
+        var name: string = lines[i]
             .substring(start: 0, end: some(value: colon))
             .toLowerCase();
-        var value: str = lines[i]
+        var value: string = lines[i]
             .substring(start: colon + 1, end: none<int>())
             .trim();
         if headers.containsKey(key: name) {
@@ -146,7 +146,7 @@ fn readRequest(connection: TcpConnectionHandle) -> ServerRequest {
     if raw.length() - headEnd - 4 != contentLength {
         panic(message: "HTTP body length mismatch");
     }
-    var body: str = raw
+    var body: string = raw
         .toUtf8()
         .unwrap()
         .substring(start: headEnd + 4, end: none<int>());
@@ -172,18 +172,18 @@ fn sendResponse(
         || response.contentType.contains(needle: "\n") {
         panic(message: "invalid HTTP response metadata");
     }
-    var mut wire: str = "HTTP/1.1 ${response.status} ${response.reason}\r\n";
+    var mut wire: string = "HTTP/1.1 ${response.status} ${response.reason}\r\n";
     wire = wire + "Content-Type: ${response.contentType}\r\n";
     wire = wire + "Content-Length: ${response.body.utf8ByteLength()}\r\n";
     wire = wire + "Connection: close\r\n";
     for name in response.headers.keys() {
-        var lower: str = name.toLowerCase();
+        var lower: string = name.toLowerCase();
         if lower == "content-length"
             || lower == "connection"
             || lower == "content-type" {
             continue;
         }
-        var value: str = response.headers.get(key: name).unwrap();
+        var value: string = response.headers.get(key: name).unwrap();
         if name.contains(needle: ":")
             || name.contains(needle: "\r")
             || name.contains(needle: "\n")
@@ -200,11 +200,11 @@ fn sendResponse(
     return;
 };
 
-fn openListener(address: str) -> TcpListenerHandle {
+fn openListener(address: string) -> TcpListenerHandle {
     return listen(address: address);
 };
 
-fn openTlsListener(address: str, certPath: str, keyPath: str) -> TcpListenerHandle {
+fn openTlsListener(address: string, certPath: string, keyPath: string) -> TcpListenerHandle {
     return listenTls(address: address, certPath: certPath, keyPath: keyPath);
 };
 
@@ -221,7 +221,7 @@ fn serveOne(
 };
 
 fn serve(
-    address: str,
+    address: string,
     handler: fn(request: ServerRequest) -> ServerResponse,
 ) -> void {
     var listener: TcpListenerHandle = listen(address: address);
@@ -231,9 +231,9 @@ fn serve(
 };
 
 fn serveTls(
-    address: str,
-    certPath: str,
-    keyPath: str,
+    address: string,
+    certPath: string,
+    keyPath: string,
     handler: fn(request: ServerRequest) -> ServerResponse,
 ) -> void {
     var listener: TcpListenerHandle = listenTls(address: address, certPath: certPath, keyPath: keyPath);

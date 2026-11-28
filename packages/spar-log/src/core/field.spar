@@ -9,23 +9,23 @@ export enum LogFieldKind {
 };
 
 export struct LogField {
-    name: str;
-    value: str = "";
+    name: string;
+    value: string = "";
     kind: LogFieldKind = LogFieldKind::Text;
 };
 
-fn strField(name: str, value: str) -> LogField {
+fn strField(name: string, value: string) -> LogField {
     return LogField(name: name, value: value, kind: LogFieldKind::Text);
 };
 
-fn intField(name: str, value: int) -> LogField {
+fn intField(name: string, value: int) -> LogField {
     return LogField(name: name, value: "${value}", kind: LogFieldKind::Integer);
 };
 
-fn floatField(name: str, value: float) -> LogField {
+fn floatField(name: string, value: float) -> LogField {
     return LogField(name: name, value: "${value}", kind: LogFieldKind::Decimal);
 };
 
-fn boolField(name: str, value: bool) -> LogField {
+fn boolField(name: string, value: bool) -> LogField {
     return LogField(name: name, value: "${value}", kind: LogFieldKind::Flag);
 };

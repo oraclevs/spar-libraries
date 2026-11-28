@@ -1,4 +1,4 @@
-import { SuiteResult } from "./suite_result.spar";
+use mod self::suite_result::{ SuiteResult };
 
 export struct RunResult {
     suites: List<SuiteResult> = [];

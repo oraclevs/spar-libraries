@@ -1,15 +1,15 @@
-import pkg { stringify } from "std/json";
-import pkg { Logger } from "log/core/logger";
-import { Context } from "../http/context.spar";
-import { Request, HttpMethod, methodName } from "../http/request.spar";
-import { Response } from "../http/response.spar";
-import { WebError, WebErrorKind, kindName, notFound, methodNotAllowed, payloadTooLarge, errorFromCaught, configError } from "../error/web_error.spar";
-import { Middleware, composeChain } from "../middleware/middleware.spar";
-import { Route, RouteGroup } from "../routing/route.spar";
-import { Router, Match, MatchKind, buildRouter, matchRoute } from "../routing/router.spar";
+use pkg std::json::{ stringify };
+use pkg log::core::logger::{ Logger };
+use mod super::http::context::{ Context };
+use mod super::http::request::{ Request, HttpMethod, methodName };
+use mod super::http::response::{ Response };
+use mod super::error::web_error::{ WebError, WebErrorKind, kindName, notFound, methodNotAllowed, payloadTooLarge, errorFromCaught, configError };
+use mod super::middleware::middleware::{ Middleware, composeChain };
+use mod super::routing::route::{ Route, RouteGroup };
+use mod super::routing::router::{ Router, Match, MatchKind, buildRouter, matchRoute };
 
 export struct AppConfig {
-    host: str = "127.0.0.1";
+    host: string = "127.0.0.1";
     port: int = 8080;
     // Bodies longer than this (in characters) get 413 before any handler runs.
     requestBodyLimit: int = 1048576;
@@ -22,9 +22,9 @@ export struct AppConfig {
 
 struct ErrorInfo {
     status: int = 500;
-    kind: str = "";
-    message: str = "";
-    cause: str = "";
+    kind: string = "";
+    message: string = "";
+    cause: string = "";
 };
 
 struct ErrorBody {
@@ -33,11 +33,11 @@ struct ErrorBody {
 
 // {"error":{"status":404,"kind":"not_found","message":"Not Found"}}
 fn defaultErrorHandler(error: WebError) -> Response {
-    var mut cause: str = "";
+    var mut cause: string = "";
     if error.metadata.getOr(key: "debug", fallback: "") == "true" {
         cause = error.cause;
     }
-    var mut message: str = error.message;
+    var mut message: string = error.message;
     if error.status >= 500 && cause.isEmpty() && error.metadata.getOr(key: "debug", fallback: "") != "true" {
         message = "Internal Server Error";
     }
@@ -71,8 +71,8 @@ export struct Server {
     errorHandler: fn(WebError) -> Response = defaultErrorHandler;
 };
 
-fn middlewareProblems(layers: List<Middleware>) -> List<str> {
-    var mut out: List<str> = [];
+fn middlewareProblems(layers: List<Middleware>) -> List<string> {
+    var mut out: List<string> = [];
     for layer in layers {
         if !layer.error.isEmpty() {
             out.append(value: layer.error);
@@ -81,8 +81,8 @@ fn middlewareProblems(layers: List<Middleware>) -> List<str> {
     return out;
 };
 
-fn groupProblems(group: RouteGroup) -> List<str> {
-    var mut out: List<str> = middlewareProblems(layers: group.middleware);
+fn groupProblems(group: RouteGroup) -> List<string> {
+    var mut out: List<string> = middlewareProblems(layers: group.middleware);
     for route in group.routes {
         out.appendAll(values: middlewareProblems(layers: route.middleware));
     }
@@ -104,11 +104,11 @@ fn renderFailure(res: Response, handler: fn(WebError) -> Response, config: AppCo
         lg.error(message: "request failed: " + error.message + " " + error.cause);
     }
     var rendered: Response = handler(arg0: error);
-    var mut merged: Map<str, str> = res.headers;
+    var mut merged: Map<string, string> = res.headers;
     for entry in rendered.headers.entries() {
         merged.insert(key: entry.key, value: entry.value);
     }
-    var mut cookies: List<str> = res.cookies;
+    var mut cookies: List<string> = res.cookies;
     cookies.appendAll(values: rendered.cookies);
     return Response(status: rendered.status, headers: merged, cookies: cookies, body: rendered.body);
 };
@@ -139,7 +139,7 @@ fn dispatcher(router: Router, notFoundHandler: fn(Context) -> Response, handler:
             var guardedRun: fn(Context) -> Response = guarded(inner: run, handler: handler, config: config);
             return guardedRun(arg0: ctx.withParams(params: found.params, pattern: route.pattern));
         }
-        var allow: str = "";
+        var allow: string = "";
         if found.kind == MatchKind::NotAllowed {
             var mut first: bool = true;
             for m in found.allow {
@@ -163,7 +163,7 @@ impl App {
     // Validates and builds the application once. Returns every configuration
     // problem at once: duplicate or malformed routes, misconfigured middleware.
     fn compile(self) -> Result<Server, WebError> {
-        var mut problems: List<str> = middlewareProblems(layers: self.middleware);
+        var mut problems: List<string> = middlewareProblems(layers: self.middleware);
         for route in self.routes {
             problems.appendAll(values: middlewareProblems(layers: route.middleware));
         }
@@ -175,7 +175,7 @@ impl App {
             problems.append(value: built.unwrapErr().message);
         }
         if problems.length() > 0 {
-            var mut text: str = "";
+            var mut text: string = "";
             for p in problems {
                 if !text.isEmpty() { text = text + "; "; }
                 text = text + p;

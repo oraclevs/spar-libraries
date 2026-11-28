@@ -1,6 +1,6 @@
-import pkg { toInt, toFloat } from "args/internal/value";
-import { Failure } from "../result/failure.spar";
-import { Value, AssertedKind, unsetValue } from "../result/value.spar";
+use pkg args::internal::value::{ toInt, toFloat };
+use mod super::result::failure::{ Failure };
+use mod super::result::value::{ Value, AssertedKind, unsetValue };
 
 // Spar module-level state is per importing module, so an assertion cannot hand
 // a Failure to the runner through a shared variable. What does cross a
@@ -8,21 +8,21 @@ import { Value, AssertedKind, unsetValue } from "../result/value.spar";
 // there and decoded by the runner. Fields are length-prefixed ("3:abc"), so
 // any content round-trips.
 
-fn field(text: str) -> str {
+fn field(text: string) -> string {
     return "${text.length()}:" + text;
 };
 
 // One decoded field and the position just after it.
 struct FieldRead {
-    text: str = "";
+    text: string = "";
     next: int = 0;
 };
 
-fn readField(source: str, start: int) -> FieldRead {
+fn readField(source: string, start: int) -> FieldRead {
     var mut pos: int = start;
-    var mut digits: str = "";
+    var mut digits: string = "";
     while pos < source.length() {
-        var ch: str = source.substring(start: pos, end: some(value: pos + 1));
+        var ch: string = source.substring(start: pos, end: some(value: pos + 1));
         pos = pos + 1;
         if ch == ":" {
             break;
@@ -36,7 +36,7 @@ fn readField(source: str, start: int) -> FieldRead {
     );
 };
 
-fn kindCode(kind: AssertedKind) -> str {
+fn kindCode(kind: AssertedKind) -> string {
     if kind == AssertedKind::Int {
         return "int";
     } else if kind == AssertedKind::Float {
@@ -57,7 +57,7 @@ fn kindCode(kind: AssertedKind) -> str {
     return "unset";
 };
 
-fn kindFrom(code: str) -> AssertedKind {
+fn kindFrom(code: string) -> AssertedKind {
     if code == "int" {
         return AssertedKind::Int;
     } else if code == "float" {
@@ -79,8 +79,8 @@ fn kindFrom(code: str) -> AssertedKind {
 };
 
 // A list is its elements, each as a field.
-fn encodeValue(value: Value) -> str {
-    var mut body: str = "";
+fn encodeValue(value: Value) -> string {
+    var mut body: string = "";
     if value.kind == AssertedKind::Int {
         body = "${value.intVal}";
     } else if value.kind == AssertedKind::Float {
@@ -109,8 +109,8 @@ fn encodeValue(value: Value) -> str {
     return field(text: kindCode(kind: value.kind)) + field(text: body);
 };
 
-fn readItems(body: str) -> List<str> {
-    var mut items: List<str> = [];
+fn readItems(body: string) -> List<string> {
+    var mut items: List<string> = [];
     var mut pos: int = 0;
     while pos < body.length() {
         var taken: FieldRead = readField(source: body, start: pos);
@@ -120,11 +120,11 @@ fn readItems(body: str) -> List<str> {
     return items;
 };
 
-fn decodeValue(source: str) -> Value {
+fn decodeValue(source: string) -> Value {
     var kindField: FieldRead = readField(source: source, start: 0);
     var bodyField: FieldRead = readField(source: source, start: kindField.next);
     var kind: AssertedKind = kindFrom(code: kindField.text);
-    var body: str = bodyField.text;
+    var body: string = bodyField.text;
     var mut value: Value = Value(kind: kind);
     if kind == AssertedKind::Int {
         value.intVal = toInt(text: body).unwrap();
@@ -158,14 +158,14 @@ fn decodeValue(source: str) -> Value {
     return value;
 };
 
-fn encodeFailure(failure: Failure) -> str {
+fn encodeFailure(failure: Failure) -> string {
     return field(text: failure.assertion)
         + field(text: failure.message)
         + field(text: encodeValue(value: failure.expected))
         + field(text: encodeValue(value: failure.actual));
 };
 
-fn decodeFailure(source: str) -> Failure {
+fn decodeFailure(source: string) -> Failure {
     var assertion: FieldRead = readField(source: source, start: 0);
     var message: FieldRead = readField(source: source, start: assertion.next);
     var expected: FieldRead = readField(source: source, start: message.next);

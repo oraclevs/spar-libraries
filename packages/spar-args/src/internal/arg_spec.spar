@@ -1,16 +1,16 @@
-import { Cli } from "../config/cli.spar";
-import { SubCommand } from "../config/command.spar";
-import { ArgOption } from "../config/option.spar";
-import { Flag } from "../config/flag.spar";
-import { Positional } from "../config/positional.spar";
-import { ArgGroup } from "../config/group.spar";
-import { sameText, sameList, listContains } from "./text.spar";
+use mod super::config::cli::{ Cli };
+use mod super::config::command::{ SubCommand };
+use mod super::config::option::{ ArgOption };
+use mod super::config::flag::{ Flag };
+use mod super::config::positional::{ Positional };
+use mod super::config::group::{ ArgGroup };
+use mod self::text::{ sameText, sameList, listContains };
 
 // Everything that can appear on the command line once a subcommand has been
 // selected: that subcommand's own arguments plus the `global` options and flags
 // of every ancestor.
 export struct Scope {
-    path: List<str> = [];
+    path: List<string> = [];
     options: List<ArgOption> = [];
     flags: List<Flag> = [];
     positionals: List<Positional> = [];
@@ -18,8 +18,8 @@ export struct Scope {
     children: List<SubCommand> = [];
 };
 
-fn prefixOf(items: List<str>, count: int) -> List<str> {
-    var mut out: List<str> = [];
+fn prefixOf(items: List<string>, count: int) -> List<string> {
+    var mut out: List<string> = [];
     var mut i: int = 0;
     while i < count && i < items.length() {
         out.append(value: items[i]);
@@ -28,7 +28,7 @@ fn prefixOf(items: List<str>, count: int) -> List<str> {
     return out;
 };
 
-fn childrenOf(cli: Cli, path: List<str>) -> List<SubCommand> {
+fn childrenOf(cli: Cli, path: List<string>) -> List<SubCommand> {
     var mut out: List<SubCommand> = [];
     for sub in cli.commands {
         if sameList(left: sub.path, right: path) {
@@ -38,7 +38,7 @@ fn childrenOf(cli: Cli, path: List<str>) -> List<SubCommand> {
     return out;
 };
 
-fn commandMatches(sub: SubCommand, word: str, caseSensitive: bool) -> bool {
+fn commandMatches(sub: SubCommand, word: string, caseSensitive: bool) -> bool {
     return sameText(left: sub.name, right: word, caseSensitive: caseSensitive)
         || listContains(
             items: sub.aliases,
@@ -48,7 +48,7 @@ fn commandMatches(sub: SubCommand, word: str, caseSensitive: bool) -> bool {
 };
 
 // The direct child of `path` called `word` (by name or alias).
-fn findChild(cli: Cli, path: List<str>, word: str) -> Option<SubCommand> {
+fn findChild(cli: Cli, path: List<string>, word: string) -> Option<SubCommand> {
     for sub in childrenOf(cli: cli, path: path) {
         if commandMatches(
             sub: sub,
@@ -62,12 +62,12 @@ fn findChild(cli: Cli, path: List<str>, word: str) -> Option<SubCommand> {
 };
 
 // The subcommand whose canonical full path is `path`.
-fn findCommand(cli: Cli, path: List<str>) -> Option<SubCommand> {
+fn findCommand(cli: Cli, path: List<string>) -> Option<SubCommand> {
     if path.length() == 0 {
         return none();
     }
-    var parent: List<str> = prefixOf(items: path, count: path.length() - 1);
-    var wanted: str = path[path.length() - 1];
+    var parent: List<string> = prefixOf(items: path, count: path.length() - 1);
+    var wanted: string = path[path.length() - 1];
     for sub in childrenOf(cli: cli, path: parent) {
         if sub.name == wanted {
             return some(value: sub);
@@ -76,7 +76,7 @@ fn findCommand(cli: Cli, path: List<str>) -> Option<SubCommand> {
     return none();
 };
 
-fn buildScope(cli: Cli, path: List<str>) -> Scope {
+fn buildScope(cli: Cli, path: List<string>) -> Scope {
     var mut ownOptions: List<ArgOption> = cli.options;
     var mut ownFlags: List<Flag> = cli.flags;
     var mut ownPositionals: List<Positional> = cli.positionals;
@@ -134,9 +134,9 @@ fn buildScope(cli: Cli, path: List<str>) -> Scope {
 };
 
 fn hasLongName(
-    long: str,
-    aliases: List<str>,
-    name: str,
+    long: string,
+    aliases: List<string>,
+    name: string,
     caseSensitive: bool,
 ) -> bool {
     if long != ""
@@ -152,7 +152,7 @@ fn hasLongName(
 
 fn findLongOption(
     scope: Scope,
-    name: str,
+    name: string,
     caseSensitive: bool,
 ) -> Option<ArgOption> {
     for option in scope.options {
@@ -170,7 +170,7 @@ fn findLongOption(
 
 fn findLongFlag(
     scope: Scope,
-    name: str,
+    name: string,
     caseSensitive: bool,
 ) -> Option<Flag> {
     for flag in scope.flags {
@@ -186,7 +186,7 @@ fn findLongFlag(
     return none();
 };
 
-fn findShortOption(scope: Scope, letter: str) -> Option<ArgOption> {
+fn findShortOption(scope: Scope, letter: string) -> Option<ArgOption> {
     for option in scope.options {
         if option.short != "" && option.short == letter {
             return some(value: option);
@@ -195,7 +195,7 @@ fn findShortOption(scope: Scope, letter: str) -> Option<ArgOption> {
     return none();
 };
 
-fn findShortFlag(scope: Scope, letter: str) -> Option<Flag> {
+fn findShortFlag(scope: Scope, letter: string) -> Option<Flag> {
     for flag in scope.flags {
         if flag.short != "" && flag.short == letter {
             return some(value: flag);
@@ -205,8 +205,8 @@ fn findShortFlag(scope: Scope, letter: str) -> Option<Flag> {
 };
 
 // Every spelling a user could mistype, for "did you mean" suggestions.
-fn longSpellings(scope: Scope) -> List<str> {
-    var mut out: List<str> = [];
+fn longSpellings(scope: Scope) -> List<string> {
+    var mut out: List<string> = [];
     for option in scope.options {
         if option.long != "" && !option.hidden {
             out.append(value: option.long);
@@ -220,8 +220,8 @@ fn longSpellings(scope: Scope) -> List<str> {
     return out;
 };
 
-fn commandSpellings(scope: Scope) -> List<str> {
-    var mut out: List<str> = [];
+fn commandSpellings(scope: Scope) -> List<string> {
+    var mut out: List<string> = [];
     for sub in scope.children {
         if !sub.hidden {
             out.append(value: sub.name);

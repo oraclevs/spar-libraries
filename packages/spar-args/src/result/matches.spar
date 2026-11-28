@@ -1,17 +1,17 @@
-import { ArgMatch } from "./match.spar";
-import { toInt, toFloat, toBool } from "../internal/value.spar";
+use mod self::arg_match::{ ArgMatch };
+use mod super::internal::value::{ toInt, toFloat, toBool };
 
 // The result of a successful parse. Every option, flag and positional of the
 // selected command appears in `args` (with its default when it was not given).
 export struct Matches {
-    args: Map<str, ArgMatch> = { };
-    path: List<str> = [];
-    unknown: List<str> = [];
-    warnings: List<str> = [];
+    args: Map<string, ArgMatch> = { };
+    path: List<string> = [];
+    unknown: List<string> = [];
+    warnings: List<string> = [];
 };
 
 impl Matches {
-    fn has(self, name: str) -> bool {
+    fn has(self, name: string) -> bool {
         // True when a value exists, from the command line or a default.
         var found: Option<ArgMatch> = self.args.get(key: name);
         if found.isNone() {
@@ -20,7 +20,7 @@ impl Matches {
         return found.unwrap().values.length() > 0
             || found.unwrap().occurrences > 0;
     };
-    fn given(self, name: str) -> bool {
+    fn given(self, name: string) -> bool {
         // True only when the user typed the argument.
         var found: Option<ArgMatch> = self.args.get(key: name);
         if found.isNone() {
@@ -28,50 +28,50 @@ impl Matches {
         }
         return found.unwrap().explicit;
     };
-    fn count(self, name: str) -> int {
+    fn count(self, name: string) -> int {
         var found: Option<ArgMatch> = self.args.get(key: name);
         if found.isNone() {
             return 0;
         }
         return found.unwrap().occurrences;
     };
-    fn getList(self, name: str) -> List<str> {
+    fn getList(self, name: string) -> List<string> {
         var found: Option<ArgMatch> = self.args.get(key: name);
         if found.isNone() {
             return [];
         }
         return found.unwrap().values;
     };
-    fn getStr(self, name: str) -> Option<str> {
+    fn getStr(self, name: string) -> Option<string> {
         // The last value, so a repeated option reads as "last one wins".
-        var values: List<str> = self.getList(name: name);
+        var values: List<string> = self.getList(name: name);
         if values.length() == 0 {
             return none();
         }
         return some(value: values[values.length() - 1]);
     };
-    fn getInt(self, name: str) -> Option<int> {
-        var text: Option<str> = self.getStr(name: name);
+    fn getInt(self, name: string) -> Option<int> {
+        var text: Option<string> = self.getStr(name: name);
         if text.isNone() {
             return none();
         }
         return toInt(text: text.unwrap());
     };
-    fn getFloat(self, name: str) -> Option<float> {
-        var text: Option<str> = self.getStr(name: name);
+    fn getFloat(self, name: string) -> Option<float> {
+        var text: Option<string> = self.getStr(name: name);
         if text.isNone() {
             return none();
         }
         return toFloat(text: text.unwrap());
     };
-    fn getBool(self, name: str) -> Option<bool> {
-        var text: Option<str> = self.getStr(name: name);
+    fn getBool(self, name: string) -> Option<bool> {
+        var text: Option<string> = self.getStr(name: name);
         if text.isNone() {
             return none();
         }
         return toBool(text: text.unwrap());
     };
-    fn getInts(self, name: str) -> List<int> {
+    fn getInts(self, name: string) -> List<int> {
         var mut out: List<int> = [];
         for text in self.getList(name: name) {
             var parsed: Option<int> = toInt(text: text);
@@ -81,7 +81,7 @@ impl Matches {
         }
         return out;
     };
-    fn getFloats(self, name: str) -> List<float> {
+    fn getFloats(self, name: string) -> List<float> {
         var mut out: List<float> = [];
         for text in self.getList(name: name) {
             var parsed: Option<float> = toFloat(text: text);
@@ -91,17 +91,17 @@ impl Matches {
         }
         return out;
     };
-    fn flag(self, name: str) -> bool {
+    fn flag(self, name: string) -> bool {
         // A flag's boolean state (false when the flag is unknown).
         var value: Option<bool> = self.getBool(name: name);
         return value.unwrapOr(fallback: false);
     };
-    fn commandPath(self) -> List<str> {
+    fn commandPath(self) -> List<string> {
         // The selected subcommand's full path, e.g. ["package", "add"]; empty at
         // the top level.
         return self.path;
     };
-    fn command(self) -> str {
+    fn command(self) -> string {
         // The selected subcommand's own name, or "" at the top level.
         if self.path.length() == 0 {
             return "";

@@ -18,11 +18,11 @@ export struct Value {
     intVal: int = 0;
     floatVal: float = 0.0;
     boolVal: bool = false;
-    strVal: str = "";
+    strVal: string = "";
     ints: List<int> = [];
     floats: List<float> = [];
     bools: List<bool> = [];
-    strs: List<str> = [];
+    strs: List<string> = [];
 };
 
 fn unsetValue() -> Value {
@@ -41,7 +41,7 @@ fn boolValue(value: bool) -> Value {
     return Value(kind: AssertedKind::Bool, boolVal: value);
 };
 
-fn strValue(value: str) -> Value {
+fn strValue(value: string) -> Value {
     return Value(kind: AssertedKind::Str, strVal: value);
 };
 
@@ -57,6 +57,6 @@ fn boolListValue(value: List<bool>) -> Value {
     return Value(kind: AssertedKind::BoolList, bools: value);
 };
 
-fn strListValue(value: List<str>) -> Value {
+fn strListValue(value: List<string>) -> Value {
     return Value(kind: AssertedKind::StrList, strs: value);
 };

@@ -1,24 +1,24 @@
-import { Cli } from "../src/config/cli.spar";
-import { Positional } from "../src/config/positional.spar";
-import { ArgOption } from "../src/config/option.spar";
-import { Flag } from "../src/config/flag.spar";
-import { Choice } from "../src/config/choice.spar";
-import {
+use mod super::src::config::cli::{ Cli };
+use mod super::src::config::positional::{ Positional };
+use mod super::src::config::option::{ ArgOption };
+use mod super::src::config::flag::{ Flag };
+use mod super::src::config::choice::{ Choice };
+use mod super::src::config::value_spec::{
     ValueSpec,
     ValueKind,
     ValueCollection
-} from "../src/config/value_spec.spar";
-import { CliSettings } from "../src/config/settings.spar";
-import { Matches } from "../src/result/matches.spar";
-import { ParseErrorKind } from "../src/result/parse_error.spar";
-import {
+};
+use mod super::src::config::settings::{ CliSettings };
+use mod super::src::result::matches::{ Matches };
+use mod super::src::result::parse_error::{ ParseErrorKind };
+use mod self::support::{
     check,
     checkEq,
     report,
     good,
     succeeds,
     failsWith
-} from "./support.spar";
+};
 
 fn basics() -> int {
     var mut failed: int = 0;

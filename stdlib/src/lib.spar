@@ -21,14 +21,14 @@ fn rangeFrom(start: int, end: int) -> [int] {
     return nativeCore::range(start: start, end: end);
 };
 
-fn assert(condition: bool, message: str) -> void {
+fn assert(condition: bool, message: string) -> void {
     if !condition {
         panic(message: message);
     }
     return;
 };
 
-fn version() -> str {
+fn version() -> string {
     return "0.3.0";
 };
 
@@ -43,10 +43,10 @@ fn none<T>() -> Option<T> {
     return nativeCore::none();
 };
 
-fn ok<T, E>(value: T) -> Result<T, E> {
-    return nativeCore::ok(value: value);
+fn ok<T, E>(value: T, quiet: bool = false, pretty: bool = false) -> Result<T, E> {
+    return nativeCore::ok(value: value, quiet: quiet, pretty: pretty);
 };
 
-fn err<T, E>(error: E) -> Result<T, E> {
-    return nativeCore::err(error: error);
+fn err<T, E>(error: E, exitCode: int = 1) -> Result<T, E> {
+    return nativeCore::err(error: error, exitCode: exitCode);
 };

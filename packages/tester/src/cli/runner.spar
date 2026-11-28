@@ -1,18 +1,18 @@
-import pkg { args } from "std/process";
-import pkg { eprintln } from "std/io";
-import pkg { isStdoutTty } from "std/terminal";
-import pkg { Cli } from "args/config/cli";
-import pkg { ArgOption } from "args/config/option";
-import pkg { Flag } from "args/config/flag";
-import pkg { Matches } from "args/result/matches";
-import pkg { ParseError } from "args/result/parse_error";
-import pkg { parse } from "args/parser/parser";
-import { TestSuite } from "../core/suite.spar";
-import { RunOptions } from "../core/options.spar";
-import { runSuites } from "../core/runner.spar";
-import { RunResult, isSuccess } from "../result/run_result.spar";
-import { Reporter } from "../reporter/reporter.spar";
-import { consoleReporter } from "../reporter/console.spar";
+use pkg std::process::{ args };
+use pkg std::io::{ eprintln };
+use pkg std::terminal::{ isStdoutTty };
+use pkg args::config::cli::{ Cli };
+use pkg args::config::option::{ ArgOption };
+use pkg args::config::flag::{ Flag };
+use pkg args::result::matches::{ Matches };
+use pkg args::result::parse_error::{ ParseError };
+use pkg args::parser::parser::{ parse };
+use mod super::core::suite::{ TestSuite };
+use mod super::core::options::{ RunOptions };
+use mod super::core::runner::{ runSuites };
+use mod super::result::run_result::{ RunResult, isSuccess };
+use mod super::reporter::reporter::{ Reporter };
+use mod super::reporter::console::{ consoleReporter };
 
 // The command line of every spar-test runner, built on the spar-args library.
 fn testCli() -> Cli {
@@ -40,8 +40,8 @@ fn testCli() -> Cli {
 
 // Pure translation of parsed arguments into run options.
 fn optionsFromMatches(matches: Matches, colorAvailable: bool) -> RunOptions {
-    var mut filter: str = "";
-    var given: Option<str> = matches.getStr(name: "filter");
+    var mut filter: string = "";
+    var given: Option<string> = matches.getStr(name: "filter");
     if given.isSome() {
         filter = given.unwrap();
     }
@@ -55,7 +55,7 @@ fn optionsFromMatches(matches: Matches, colorAvailable: bool) -> RunOptions {
     );
 };
 
-fn parseOptions(argv: List<str>, colorAvailable: bool) -> Result<RunOptions, ParseError> {
+fn parseOptions(argv: List<string>, colorAvailable: bool) -> Result<RunOptions, ParseError> {
     var parsed: Result<Matches, ParseError> = parse(cli: testCli(), argv: argv);
     if !parsed.isOk() {
         return err<RunOptions, ParseError>(error: parsed.unwrapErr());
@@ -69,7 +69,7 @@ fn parseOptions(argv: List<str>, colorAvailable: bool) -> Result<RunOptions, Par
 // Runs the suites using an explicit argument list and reporter.
 // Returns the process exit status: 0 on success, 1 when a test failed,
 // 2 on a usage error (3 would be reserved), help/version return 0.
-fn runWith(suites: List<TestSuite>, argv: List<str>, reporter: Reporter) -> int {
+fn runWith(suites: List<TestSuite>, argv: List<string>, reporter: Reporter) -> int {
     var parsed: Result<RunOptions, ParseError> = parseOptions(argv: argv, colorAvailable: isStdoutTty());
     if !parsed.isOk() {
         var error: ParseError = parsed.unwrapErr();

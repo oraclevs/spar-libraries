@@ -1,23 +1,23 @@
-import { Test } from "../src/core/test.spar";
-import { TestSuite } from "../src/core/suite.spar";
-import { Failure } from "../src/result/failure.spar";
-import { AssertedKind } from "../src/result/value.spar";
-import { assertThat, assertTrue, assertFalse, fail } from "../src/assertions/basic.spar";
-import {
+use mod super::src::core::test::{ Test };
+use mod super::src::core::suite::{ TestSuite };
+use mod super::src::result::failure::{ Failure };
+use mod super::src::result::value::{ AssertedKind };
+use mod super::src::assertions::basic::{ assertThat, assertTrue, assertFalse, fail };
+use mod super::src::assertions::equality::{
     assertEqual, assertNotEqual, assertEqualStr, assertNotEqualStr, assertEqualBool,
     assertEqualFloat, assertEqualInts, assertEqualStrs, assertEqualFloats, assertEqualBools
-} from "../src/assertions/equality.spar";
-import {
+};
+use mod super::src::assertions::comparison::{
     assertGreater, assertGreaterOrEqual, assertLess, assertLessOrEqual,
     assertGreaterFloat, assertLessFloat
-} from "../src/assertions/comparison.spar";
-import {
+};
+use mod super::src::assertions::collections::{
     assertContains, assertNotContains, assertContainsStr, assertEmpty, assertNotEmpty, assertLength
-} from "../src/assertions/collections.spar";
-import { assertStringContains, assertStartsWith, assertEndsWith } from "../src/assertions/strings.spar";
-import { assertFails } from "../src/assertions/errors.spar";
-import { runMain } from "../src/cli/runner.spar";
-import { passes, fails, failureOf } from "./support.spar";
+};
+use mod super::src::assertions::strings::{ assertStringContains, assertStartsWith, assertEndsWith };
+use mod super::src::assertions::errors::{ assertFails };
+use mod super::src::cli::runner::{ runMain };
+use mod self::support::{ passes, fails, failureOf };
 
 // Each fixture below is a plain test body; the tests run it under the real
 // runner and check whether it passed or what Failure it produced.

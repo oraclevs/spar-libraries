@@ -1,12 +1,12 @@
-import { Cli } from "../config/cli.spar";
-import { ValueSpec, ValueKind } from "../config/value_spec.spar";
-import { Choice } from "../config/choice.spar";
-import { ParseError } from "../result/parse_error.spar";
-import { canonicalize, kindName } from "../internal/value.spar";
-import { sameText, listContains } from "../internal/text.spar";
-import { invalidValue, invalidChoice } from "./errors.spar";
+use mod super::config::cli::{ Cli };
+use mod super::config::value_spec::{ ValueSpec, ValueKind };
+use mod super::config::choice::{ Choice };
+use mod super::result::parse_error::{ ParseError };
+use mod super::internal::value::{ canonicalize, kindName };
+use mod super::internal::text::{ sameText, listContains };
+use mod self::errors::{ invalidValue, invalidChoice };
 
-fn splitValue(raw: str, delimiter: str) -> List<str> {
+fn splitValue(raw: string, delimiter: string) -> List<string> {
     if delimiter == "" {
         return [raw];
     }
@@ -14,8 +14,8 @@ fn splitValue(raw: str, delimiter: str) -> List<str> {
 };
 
 // The accepted spellings of every visible choice, for error messages.
-fn choiceNames(choices: List<Choice>) -> List<str> {
-    var mut out: List<str> = [];
+fn choiceNames(choices: List<Choice>) -> List<string> {
+    var mut out: List<string> = [];
     for choice in choices {
         if !choice.hidden {
             out.append(value: choice.value);
@@ -25,10 +25,10 @@ fn choiceNames(choices: List<Choice>) -> List<str> {
 };
 
 fn resolveChoice(
-    text: str,
+    text: string,
     choices: List<Choice>,
     caseSensitive: bool,
-) -> Option<str> {
+) -> Option<string> {
     for choice in choices {
         if sameText(
             left: choice.value,
@@ -50,17 +50,17 @@ fn resolveChoice(
 // and the allowed choices, and returns the canonical values to store.
 fn convertValues(
     cli: Cli,
-    path: List<str>,
-    raw: str,
+    path: List<string>,
+    raw: string,
     spec: ValueSpec,
     choices: List<Choice>,
-    spelled: str,
-) -> Result<List<str>, ParseError> {
-    var mut out: List<str> = [];
+    spelled: string,
+) -> Result<List<string>, ParseError> {
+    var mut out: List<string> = [];
     for piece in splitValue(raw: raw, delimiter: spec.delimiter) {
-        var checked: Option<str> = canonicalize(text: piece, kind: spec.kind);
+        var checked: Option<string> = canonicalize(text: piece, kind: spec.kind);
         if checked.isNone() {
-            return err<List<str>, ParseError>(error: invalidValue(
+            return err<List<string>, ParseError>(error: invalidValue(
                 cli: cli,
                 path: path,
                 spelled: spelled,
@@ -68,15 +68,15 @@ fn convertValues(
                 expected: kindName(kind: spec.kind),
             ));
         }
-        var mut stored: str = checked.unwrap();
+        var mut stored: string = checked.unwrap();
         if choices.length() > 0 {
-            var chosen: Option<str> = resolveChoice(
+            var chosen: Option<string> = resolveChoice(
                 text: stored,
                 choices: choices,
                 caseSensitive: cli.settings.caseSensitive,
             );
             if chosen.isNone() {
-                return err<List<str>, ParseError>(error: invalidChoice(
+                return err<List<string>, ParseError>(error: invalidChoice(
                     cli: cli,
                     path: path,
                     spelled: spelled,
@@ -88,5 +88,5 @@ fn convertValues(
         }
         out.append(value: stored);
     }
-    return ok<List<str>, ParseError>(value: out);
+    return ok<List<string>, ParseError>(value: out);
 };

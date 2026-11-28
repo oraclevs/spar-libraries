@@ -16,6 +16,6 @@
 //   middleware/request_log.spar requestLogger, stderrLogger (spar-log)
 //   static/files.spar         staticFiles, mimeType
 //   transport/stdio.spar      serveStdio, parseHttpRequest, serializeResponse
-fn version() -> str {
+fn version() -> string {
     return "0.1.0";
 };

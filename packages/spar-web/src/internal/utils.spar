@@ -1,30 +1,30 @@
-import pkg { parse } from "std/json";
+use pkg std::json::{ parse };
 
 // Printable asciiTable from 0x20 to 0x7e. SPAR has no char <-> code conversion, so
 // percent-decoding looks bytes up here. Bytes outside this range stay encoded.
-const asciiTable: str = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
-const hexDigits: str = "0123456789abcdef";
-const decimalDigits: str = "0123456789";
+const asciiTable: string = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+const hexDigits: string = "0123456789abcdef";
+const decimalDigits: string = "0123456789";
 
-fn charAt(value: str, index: int) -> str {
+fn charAt(value: string, index: int) -> string {
     return value.substring(start: index, end: some<int>(value: index + 1));
 };
 
-fn indexIn(table: str, needle: str) -> int {
+fn indexIn(table: string, needle: string) -> int {
     return table.indexOf(needle: needle).unwrapOr(fallback: -1);
 };
 
 // Decodes %XX for printable asciiTable (and '+' as space when asked). Anything else
 // is left as written so decoding never produces control characters.
-fn percentDecode(value: str, plusAsSpace: bool) -> str {
+fn percentDecode(value: string, plusAsSpace: bool) -> string {
     if !value.contains(needle: "%") && !(plusAsSpace && value.contains(needle: "+")) {
         return value;
     }
-    var mut out: str = "";
+    var mut out: string = "";
     var mut i: int = 0;
     var n: int = value.length();
     while i < n {
-        var c: str = charAt(value: value, index: i);
+        var c: string = charAt(value: value, index: i);
         if c == "%" && i + 2 <= n - 1 {
             var hi: int = indexIn(table: hexDigits, needle: charAt(value: value, index: i + 1).toLowerCase());
             var lo: int = indexIn(table: hexDigits, needle: charAt(value: value, index: i + 2).toLowerCase());
@@ -48,8 +48,8 @@ fn percentDecode(value: str, plusAsSpace: bool) -> str {
 };
 
 // "a=1&b=2&a=3" -> {a: ["1", "3"], b: ["2"]}
-fn parseQueryString(raw: str, plusAsSpace: bool) -> Map<str, List<str>> {
-    var mut result: Map<str, List<str>> = {};
+fn parseQueryString(raw: string, plusAsSpace: bool) -> Map<string, List<string>> {
+    var mut result: Map<string, List<string>> = {};
     if raw.isEmpty() {
         return result;
     }
@@ -58,23 +58,23 @@ fn parseQueryString(raw: str, plusAsSpace: bool) -> Map<str, List<str>> {
             continue;
         }
         var cut: int = indexIn(table: pair, needle: "=");
-        var mut key: str = pair;
-        var mut val: str = "";
+        var mut key: string = pair;
+        var mut val: string = "";
         if cut >= 0 {
             key = pair.substring(start: 0, end: some<int>(value: cut));
             val = pair.substring(start: cut + 1, end: none<int>());
         }
-        var k: str = percentDecode(value: key, plusAsSpace: plusAsSpace);
-        var v: str = percentDecode(value: val, plusAsSpace: plusAsSpace);
-        var mut existing: List<str> = result.getOr(key: k, fallback: []);
+        var k: string = percentDecode(value: key, plusAsSpace: plusAsSpace);
+        var v: string = percentDecode(value: val, plusAsSpace: plusAsSpace);
+        var mut existing: List<string> = result.getOr(key: k, fallback: []);
         existing.append(value: v);
         result.insert(key: k, value: existing);
     }
     return result;
 };
 
-fn isInteger(value: str) -> bool {
-    var mut text: str = value;
+fn isInteger(value: string) -> bool {
+    var mut text: string = value;
     if text.startsWith(prefix: "-") {
         text = text.substring(start: 1, end: none<int>());
     }
@@ -92,7 +92,7 @@ fn isInteger(value: str) -> bool {
 };
 
 // Some(n) only for plain decimal integers.
-fn parseInt(value: str) -> Option<int> {
+fn parseInt(value: string) -> Option<int> {
     if !isInteger(value: value) {
         return none<int>();
     }
@@ -100,26 +100,26 @@ fn parseInt(value: str) -> Option<int> {
 };
 
 // SPAR string literals have no \r or \0 escape; the JSON decoder does.
-fn cr() -> str {
-    return parse<str>(text: "\"\\u000d\"");
+fn cr() -> string {
+    return parse<string>(text: "\"\\u000d\"");
 };
 
-fn nul() -> str {
-    return parse<str>(text: "\"\\u0000\"");
+fn nul() -> string {
+    return parse<string>(text: "\"\\u0000\"");
 };
 
-fn crlf() -> str {
+fn crlf() -> string {
     return cr() + "\n";
 };
 
 // Removes CR, LF and NUL so a value can never end a header line.
-fn stripLineBreaks(value: str) -> str {
+fn stripLineBreaks(value: string) -> string {
     return value.replace(from: cr(), to: "").replace(from: "\n", to: "").replace(from: nul(), to: "");
 };
 
 // "/a//b/" -> ["a", "b"]; empty segments are dropped.
-fn pathSegments(path: str) -> List<str> {
-    var mut out: List<str> = [];
+fn pathSegments(path: string) -> List<string> {
+    var mut out: List<string> = [];
     for part in path.split(separator: "/") {
         if !part.isEmpty() {
             out.append(value: part);
@@ -129,16 +129,16 @@ fn pathSegments(path: str) -> List<str> {
 };
 
 // Canonical path: leading slash, no trailing slash, no empty segments.
-fn canonicalPath(path: str) -> str {
-    var segs: List<str> = pathSegments(path: path);
+fn canonicalPath(path: string) -> string {
+    var segs: List<string> = pathSegments(path: path);
     if segs.length() == 0 {
         return "/";
     }
     return "/" + join(values: segs, separator: "/");
 };
 
-fn join(values: List<str>, separator: str) -> str {
-    var mut out: str = "";
+fn join(values: List<string>, separator: string) -> string {
+    var mut out: string = "";
     var mut first: bool = true;
     for v in values {
         if !first {

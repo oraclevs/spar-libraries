@@ -1,6 +1,6 @@
 // Everything the runner and reporters need to know about how to run.
 export struct RunOptions {
-    filter: str = "";
+    filter: string = "";
     verbose: bool = false;
     quiet: bool = false;
     failFast: bool = false;

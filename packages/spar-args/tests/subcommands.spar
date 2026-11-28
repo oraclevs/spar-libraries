@@ -1,12 +1,12 @@
-import { Cli } from "../src/config/cli.spar";
-import { SubCommand } from "../src/config/command.spar";
-import { ArgOption } from "../src/config/option.spar";
-import { Flag, FlagAction } from "../src/config/flag.spar";
-import { Positional } from "../src/config/positional.spar";
-import { CliSettings } from "../src/config/settings.spar";
-import { Matches } from "../src/result/matches.spar";
-import { ParseError, ParseErrorKind } from "../src/result/parse_error.spar";
-import {
+use mod super::src::config::cli::{ Cli };
+use mod super::src::config::command::{ SubCommand };
+use mod super::src::config::option::{ ArgOption };
+use mod super::src::config::flag::{ Flag, FlagAction };
+use mod super::src::config::positional::{ Positional };
+use mod super::src::config::settings::{ CliSettings };
+use mod super::src::result::matches::{ Matches };
+use mod super::src::result::parse_error::{ ParseError, ParseErrorKind };
+use mod self::support::{
     check,
     checkEq,
     report,
@@ -14,7 +14,7 @@ import {
     succeeds,
     failsWith,
     errorOf
-} from "./support.spar";
+};
 
 fn tree() -> Cli {
     return Cli(

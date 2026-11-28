@@ -1,16 +1,16 @@
-import pkg { stringify } from "std/json";
-import pkg { split, upper, contains } from "std/text";
-import pkg { formatIso8601 } from "std/time";
-import pkg {
+use pkg std::json::{ stringify };
+use pkg std::text::{ split, upper, contains };
+use pkg std::time::{ formatIso8601 };
+use pkg std::terminal::{
     red,
     green,
     yellow,
     blue,
     bold
-} from "std/terminal";
-import { LogLevel, levelName } from "../core/level.spar";
-import { LogField, LogFieldKind } from "../core/field.spar";
-import { LogRecord } from "../core/record.spar";
+};
+use mod super::core::level::{ LogLevel, levelName };
+use mod super::core::field::{ LogField, LogFieldKind };
+use mod super::core::record::{ LogRecord };
 
 export enum FormatStyle {
     Pretty,
@@ -28,10 +28,10 @@ export struct Formatter {
     showLoggerName: bool = true;
     color: bool = false;
     useCustom: bool = false;
-    custom: fn(arg0: LogRecord) -> str = emptyFormat;
+    custom: fn(arg0: LogRecord) -> string = emptyFormat;
 };
 
-fn emptyFormat(record: LogRecord) -> str {
+fn emptyFormat(record: LogRecord) -> string {
     return record.message;
 };
 
@@ -52,8 +52,8 @@ fn structuredFormatter() -> Formatter {
     return Formatter(style: FormatStyle::Structured);
 };
 
-fn padRight(text: str, width: int) -> str {
-    var mut out: str = text;
+fn padRight(text: string, width: int) -> string {
+    var mut out: string = text;
     var mut size: int = text.length();
     while size < width {
         out = out + " ";
@@ -63,17 +63,17 @@ fn padRight(text: str, width: int) -> str {
 };
 
 // "HH:MM:SS" from epoch milliseconds (UTC).
-fn clockTime(millis: int) -> str {
-    var iso: str = formatIso8601(millis: millis);
-    var halves: List<str> = split(value: iso, separator: "T");
+fn clockTime(millis: int) -> string {
+    var iso: string = formatIso8601(millis: millis);
+    var halves: List<string> = split(value: iso, separator: "T");
     if halves.length() < 2 {
         return iso;
     }
-    var clock: List<str> = split(value: halves[1], separator: ".");
+    var clock: List<string> = split(value: halves[1], separator: ".");
     return clock[0];
 };
 
-fn colorLevel(text: str, level: LogLevel) -> str {
+fn colorLevel(text: string, level: LogLevel) -> string {
     if level == LogLevel::Debug {
         return blue(text: text);
     } else if level == LogLevel::Info {
@@ -89,8 +89,8 @@ fn colorLevel(text: str, level: LogLevel) -> str {
 };
 
 // key=value, with the value quoted when it holds spaces or '='.
-fn fieldText(field: LogField, color: bool = false) -> str {
-    var mut key: str = field.name;
+fn fieldText(field: LogField, color: bool = false) -> string {
+    var mut key: string = field.name;
     if color {
         key = blue(text: field.name);
     }
@@ -104,23 +104,23 @@ fn fieldText(field: LogField, color: bool = false) -> str {
     return key + "=" + field.value;
 };
 
-fn fieldsText(fields: List<LogField>, color: bool = false) -> str {
-    var mut out: str = "";
+fn fieldsText(fields: List<LogField>, color: bool = false) -> string {
+    var mut out: string = "";
     for field in fields {
         out = out + " " + fieldText(field: field, color: color);
     }
     return out;
 };
 
-fn jsonValue(field: LogField) -> str {
+fn jsonValue(field: LogField) -> string {
     if field.kind == LogFieldKind::Text {
         return stringify(value: field.value);
     }
     return field.value;
 };
 
-fn structured(formatter: Formatter, record: LogRecord) -> str {
-    var mut out: str = "{";
+fn structured(formatter: Formatter, record: LogRecord) -> string {
+    var mut out: string = "{";
     if formatter.showTimestamp && record.timestamp > 0 {
         out = out + "\"time\":" + stringify(value: formatIso8601(
             millis: record.timestamp,
@@ -150,13 +150,13 @@ fn structured(formatter: Formatter, record: LogRecord) -> str {
     return out + "}";
 };
 
-fn pretty(formatter: Formatter, record: LogRecord) -> str {
-    var mut parts: List<str> = [];
+fn pretty(formatter: Formatter, record: LogRecord) -> string {
+    var mut parts: List<string> = [];
     if formatter.showTimestamp && record.timestamp > 0 {
         parts.append(value: clockTime(millis: record.timestamp));
     }
     if formatter.showLevel {
-        var mut label: str = padRight(
+        var mut label: string = padRight(
             text: upper(value: levelName(level: record.level)),
             width: 5,
         );
@@ -173,7 +173,7 @@ fn pretty(formatter: Formatter, record: LogRecord) -> str {
         }
     }
     parts.append(value: record.message);
-    var mut out: str = "";
+    var mut out: string = "";
     var mut first: bool = true;
     for part in parts {
         if !first {
@@ -185,19 +185,19 @@ fn pretty(formatter: Formatter, record: LogRecord) -> str {
     return out + fieldsText(fields: record.fields, color: formatter.color);
 };
 
-fn verbose(formatter: Formatter, record: LogRecord) -> str {
-    var mut label: str = levelName(level: record.level) + ":";
-    var mut arrow: str = "  -->";
-    var mut bar: str = "   |";
-    var mut eq: str = "   =";
+fn verbose(formatter: Formatter, record: LogRecord) -> string {
+    var mut label: string = levelName(level: record.level) + ":";
+    var mut arrow: string = "  -->";
+    var mut bar: string = "   |";
+    var mut eq: string = "   =";
     if formatter.color {
         label = bold(text: colorLevel(text: label, level: record.level));
         arrow = blue(text: bold(text: arrow));
         bar = blue(text: bar);
         eq = blue(text: eq);
     }
-    var mut out: str = label + " " + record.message;
-    var mut place: str = "";
+    var mut out: string = label + " " + record.message;
+    var mut place: string = "";
     if formatter.showLoggerName && record.loggerName != "" {
         place = record.loggerName;
     }
@@ -213,7 +213,7 @@ fn verbose(formatter: Formatter, record: LogRecord) -> str {
     if record.fields.length() > 0 {
         out = out + "\n" + bar;
         for field in record.fields {
-            var mut key: str = field.name;
+            var mut key: string = field.name;
             if formatter.color {
                 key = bold(text: field.name);
             }
@@ -223,10 +223,10 @@ fn verbose(formatter: Formatter, record: LogRecord) -> str {
     return out;
 };
 
-fn compact(formatter: Formatter, record: LogRecord) -> str {
-    var mut head: str = "";
+fn compact(formatter: Formatter, record: LogRecord) -> string {
+    var mut head: string = "";
     if formatter.showLevel {
-        var mut label: str = upper(value: levelName(level: record.level));
+        var mut label: string = upper(value: levelName(level: record.level));
         if formatter.color {
             label = colorLevel(text: label, level: record.level);
         }
@@ -244,9 +244,9 @@ fn compact(formatter: Formatter, record: LogRecord) -> str {
     );
 };
 
-fn formatRecord(formatter: Formatter, record: LogRecord) -> str {
+fn formatRecord(formatter: Formatter, record: LogRecord) -> string {
     if formatter.useCustom {
-        var custom: fn(arg0: LogRecord) -> str = formatter.custom;
+        var custom: fn(arg0: LogRecord) -> string = formatter.custom;
         return custom(arg0: record);
     }
     if formatter.style == FormatStyle::Structured {

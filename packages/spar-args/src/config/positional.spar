@@ -1,16 +1,16 @@
-import { Choice } from "./choice.spar";
-import { ValueSpec } from "./value_spec.spar";
+use mod self::choice::{ Choice };
+use mod self::value_spec::{ ValueSpec };
 
 // An argument identified by its position. A trailing positional (or one with
 // maxValues != 1) takes several words.
 export struct Positional {
-    name: str;
-    help: str = "";
-    longHelp: str = "";
-    valueName: str = "";
+    name: string;
+    help: string = "";
+    longHelp: string = "";
+    valueName: string = "";
     value: ValueSpec = ValueSpec();
     required: bool = false;
-    defaultValues: List<str> = [];
+    defaultValues: List<string> = [];
     choices: List<Choice> = [];
     trailing: bool = false;
 };

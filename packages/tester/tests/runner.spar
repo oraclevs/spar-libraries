@@ -1,19 +1,19 @@
-import { Test } from "../src/core/test.spar";
-import { TestSuite } from "../src/core/suite.spar";
-import { RunOptions } from "../src/core/options.spar";
-import { RunResult, isSuccess } from "../src/result/run_result.spar";
-import { SuiteResult } from "../src/result/suite_result.spar";
-import { TestResult, TestStatus } from "../src/result/test_result.spar";
-import { assertTrue, assertFalse } from "../src/assertions/basic.spar";
-import { assertEqual, assertEqualStr, assertEqualStrs } from "../src/assertions/equality.spar";
-import { runMain } from "../src/cli/runner.spar";
-import { run } from "./support.spar";
+use mod super::src::core::test::{ Test };
+use mod super::src::core::suite::{ TestSuite };
+use mod super::src::core::options::{ RunOptions };
+use mod super::src::result::run_result::{ RunResult, isSuccess };
+use mod super::src::result::suite_result::{ SuiteResult };
+use mod super::src::result::test_result::{ TestResult, TestStatus };
+use mod super::src::assertions::basic::{ assertTrue, assertFalse };
+use mod super::src::assertions::equality::{ assertEqual, assertEqualStr, assertEqualStrs };
+use mod super::src::cli::runner::{ runMain };
+use mod self::support::{ run };
 
 // Hooks and tests record what happened in `log`. Module state is private to
 // this module, and all of these functions live here, so they share it.
-var mut log: List<str> = [];
+var mut log: List<string> = [];
 
-fn note(entry: str) -> void { log.append(value: entry); };
+fn note(entry: string) -> void { log.append(value: entry); };
 fn good() -> void { assertEqual(actual: 1, expected: 1); };
 fn bad() -> void { assertEqual(actual: 1, expected: 2); };
 fn testOne() -> void { note(entry: "test1"); };
