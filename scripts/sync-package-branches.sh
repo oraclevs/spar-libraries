@@ -8,7 +8,7 @@ if [ -n "$(git -C "$root" status --porcelain --untracked-files=no)" ]; then
 fi
 stage=$(mktemp -d)
 cleanup() {
-  for package in tester spar-log spar-args spar-web spar-tcp spar-http-server; do
+  for package in spar-args tester spar-log spar-web spar-tcp spar-http-server; do
     if [ -d "$stage/$package" ]; then
       git -C "$root" worktree remove --force "$stage/$package" >/dev/null 2>&1 || true
     fi
@@ -16,7 +16,7 @@ cleanup() {
   rm -rf "$stage"
 }
 trap cleanup EXIT
-for package in tester spar-log spar-args spar-web spar-tcp spar-http-server; do
+for package in spar-args tester spar-log spar-web spar-tcp spar-http-server; do
   branch=$package
   checkout="$stage/$package"
   if git -C "$root" show-ref --verify --quiet "refs/heads/$branch"; then
