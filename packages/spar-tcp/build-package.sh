@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-cargo build --release
+cargo build --release --locked
 host=$(rustc -vV | sed -n 's/^host: //p')
 case "$host" in
   x86_64-unknown-linux-gnu) key=linux_x86_64_gnu; ext=so ;;
