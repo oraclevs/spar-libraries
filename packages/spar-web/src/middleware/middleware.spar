@@ -1,7 +1,7 @@
-import { Context } from "../http/context.spar";
-import { Response } from "../http/response.spar";
+use mod super::http::context::{ Context };
+use mod super::http::response::{ Response };
 
-fn passThrough(ctx: Context, next: fn(Context) -> Response) -> Response {
+export fn passThrough(ctx: Context, next: fn(Context) -> Response) -> Response {
     return next(arg0: ctx);
 };
 
@@ -12,14 +12,14 @@ fn passThrough(ctx: Context, next: fn(Context) -> Response) -> Response {
 // A Middleware is a plain function value, so it can capture configuration:
 //   middleware(name: "auth", run: fn(ctx: Context, next: fn(Context) -> Response) -> Response { ... })
 export struct Middleware {
-    name: str = "";
+    name: string = "";
     run: fn(Context, fn(Context) -> Response) -> Response = passThrough;
     // Non-empty when the middleware was configured wrongly; App.compile
     // reports it instead of failing on a request.
-    error: str = "";
+    error: string = "";
 };
 
-fn middleware(name: str, run: fn(Context, fn(Context) -> Response) -> Response) -> Middleware {
+export fn middleware(name: string, run: fn(Context, fn(Context) -> Response) -> Response) -> Middleware {
     return Middleware(name: name, run: run);
 };
 
@@ -32,7 +32,7 @@ fn wrapWith(layer: Middleware, next: fn(Context) -> Response) -> fn(Context) -> 
 
 // Folds [A, B, C] around `inner` once, so a request pays only function calls:
 //   A before -> B before -> C before -> inner -> C after -> B after -> A after
-fn composeChain(layers: List<Middleware>, inner: fn(Context) -> Response) -> fn(Context) -> Response {
+export fn composeChain(layers: List<Middleware>, inner: fn(Context) -> Response) -> fn(Context) -> Response {
     var mut chain: fn(Context) -> Response = inner;
     var mut i: int = layers.length() - 1;
     while i >= 0 {

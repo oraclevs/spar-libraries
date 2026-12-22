@@ -43,6 +43,7 @@ pub const SPAR_TAG_VOID: u32 = 0;
 pub const SPAR_TAG_BOOL: u32 = 1;
 pub const SPAR_TAG_INT: u32 = 2;
 pub const SPAR_TAG_FLOAT: u32 = 3;
+pub const SPAR_TAG_UINT: u32 = 4;
 pub const SPAR_TAG_STRING: u32 = 16;
 pub const SPAR_TAG_BYTES: u32 = 17;
 pub const SPAR_TAG_LIST: u32 = 18;
@@ -125,6 +126,14 @@ impl SparValue {
             tag: SPAR_TAG_INT,
             flags: 0,
             payload: SparPayload { i64_: i },
+        }
+    }
+    #[inline]
+    pub const fn uint(i: u64) -> Self {
+        Self {
+            tag: SPAR_TAG_UINT,
+            flags: 0,
+            payload: SparPayload { u64_: i },
         }
     }
     #[inline]

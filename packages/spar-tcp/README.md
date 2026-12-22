@@ -3,7 +3,7 @@
 This package provides TCP listeners and clients through Spar native ABI 1. The transport is implemented in Rust and exposed through `src/lib.spar`. This repository contains source only. Build the artifact for your host with `bash build-package.sh` (or `./build-package.ps1` on Windows MSVC), then add the package with `spar add tcp path:/absolute/path/to/spar-tcp`. The Spar beta source installer builds it during installation.
 
 ```spar
-import pkg { listen, accept, read, writeText, close, closeListener } from "tcp";
+use pkg tcp::{ listen, accept, read, writeText, close, closeListener };
 
 fn main() -> int {
     var listener = listen(address: "127.0.0.1:8080");
@@ -31,7 +31,7 @@ The [implementation status](TCP_STATUS.md) tracks remaining work against `tcp_re
 Async sockets have separate handle types. Use them from an `async fn`:
 
 ```spar
-import pkg { listenAsync, acceptAsync, readAsync, writeAllAsync, closeAsync, closeAsyncListener } from "tcp";
+use pkg tcp::{ listenAsync, acceptAsync, readAsync, writeAllAsync, closeAsync, closeAsyncListener };
 
 async fn main() -> int {
     var listener = listenAsync(address: "127.0.0.1:8080");
@@ -50,6 +50,6 @@ async fn main() -> int {
 
 Build and test on each target host before release. On Linux and macOS run `bash build-package.sh && SPAR_BIN=/path/to/spar cargo test --test e2e`. On Windows run `./build-package.ps1`, set `$env:SPAR_BIN` to `spar.exe`, then run `cargo test --test e2e`. The tests use a checked-in localhost certificate.
 
-Collect the six target artifacts listed in the manifest under `native/`. Run `assemble-distribution.sh` or `assemble-distribution.ps1` to make an archive and SHA-256 file. The assembler refuses missing targets. Unpack the archive and add it with `spar add tcp path:/path/to/spar-tcp-0.1.0`. Source builds require the local `spar-native` SDK at `../../../Rust/occ_lang/spar-native`; the assembled binary package does not include that build dependency. macOS and Windows builds and host tests remain pending.
+Collect the six target artifacts listed in the manifest under `native/`. Run `assemble-distribution.sh` or `assemble-distribution.ps1` to make an archive and SHA-256 file. The assembler refuses missing targets. Unpack the archive and add it with `spar add tcp path:/path/to/spar-tcp-0.1.0`. Source builds use `../../sdk/spar-native` from this repository; the assembled binary package does not include that build dependency. macOS and Windows builds and host tests remain pending.
 
 For a package limited to the current host, run `assemble-distribution.sh --host-only` after `build-package.sh`. Windows uses `./assemble-distribution.ps1 -HostOnly` after `./build-package.ps1`. Host archives include only that host's native library. Use the default assembler after all six target artifacts have been collected and tested.

@@ -1,9 +1,9 @@
-import { Test, noop } from "./test.spar";
+use mod self::test::{ Test, noop };
 
 // A named group of tests with optional lifecycle hooks.
 // Hooks default to a function that does nothing.
 export struct TestSuite {
-    name: str;
+    name: string;
     tests: List<Test> = [];
     beforeAll: fn() -> void = noop;
     afterAll: fn() -> void = noop;

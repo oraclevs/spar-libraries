@@ -1,18 +1,17 @@
-import { Cli } from "../src/config/cli.spar";
-import { ArgOption } from "../src/config/option.spar";
-import { Flag } from "../src/config/flag.spar";
-import { Positional } from "../src/config/positional.spar";
-import { ArgGroup } from "../src/config/group.spar";
-import { Matches } from "../src/result/matches.spar";
-import { ParseError, ParseErrorKind } from "../src/result/parse_error.spar";
-import {
+use mod super::src::config::cli::{ Cli };
+use mod super::src::config::option::{ ArgOption };
+use mod super::src::config::flag::{ Flag };
+use mod super::src::config::group::{ ArgGroup };
+use mod super::src::result::matches::{ Matches };
+use mod super::src::result::parse_error::{ ParseError as ArgsParseError, ParseErrorKind };
+use mod self::support::{
     check,
     report,
     good,
     succeeds,
     failsWith,
     errorOf
-} from "./support.spar";
+};
 
 fn required() -> int {
     var mut failed: int = 0;
@@ -46,7 +45,7 @@ fn required() -> int {
             .getStr(name: "user")
             .unwrap() == "me",
     );
-    var error: ParseError = errorOf(cli: cli, argv: []);
+    var error: ArgsParseError = errorOf(cli: cli, argv: []);
     failed = failed + check(
         label: "message names the missing option",
         condition: error.message.contains(needle: "--token <TOKEN>")

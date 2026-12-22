@@ -1,23 +1,22 @@
-import { Cli } from "../src/config/cli.spar";
-import { SubCommand } from "../src/config/command.spar";
-import { ArgOption } from "../src/config/option.spar";
-import { Flag } from "../src/config/flag.spar";
-import { Positional } from "../src/config/positional.spar";
-import { Choice } from "../src/config/choice.spar";
-import { HelpConfig } from "../src/config/help.spar";
-import { CliSettings } from "../src/config/settings.spar";
-import { ParseError, ParseErrorKind } from "../src/result/parse_error.spar";
-import { renderHelp } from "../src/help/renderer.spar";
-import { renderUsage } from "../src/help/usage.spar";
-import {
+use mod super::src::config::cli::{ Cli };
+use mod super::src::config::command::{ SubCommand };
+use mod super::src::config::option::{ ArgOption };
+use mod super::src::config::flag::{ Flag };
+use mod super::src::config::positional::{ Positional };
+use mod super::src::config::choice::{ Choice };
+use mod super::src::config::help::{ HelpConfig };
+use mod super::src::config::settings::{ CliSettings };
+use mod super::src::result::parse_error::{ ParseError as ArgsParseError, ParseErrorKind };
+use mod super::src::help::renderer::{ renderHelp };
+use mod super::src::help::usage::{ renderUsage };
+use mod self::support::{
     check,
     checkEq,
     report,
     good,
-    succeeds,
     failsWith,
     errorOf
-} from "./support.spar";
+};
 
 fn sample() -> Cli {
     return Cli(
@@ -72,7 +71,7 @@ fn sample() -> Cli {
 fn rendering() -> int {
     var mut failed: int = 0;
     var cli: Cli = sample();
-    var text: str = renderHelp(cli: cli, path: []);
+    var text: string = renderHelp(cli: cli, path: []);
     failed = failed + check(
         label: "about line",
         condition: text.contains(needle: "A package tool"),
@@ -124,7 +123,7 @@ fn rendering() -> int {
         label: "hidden command stays hidden",
         condition: !text.contains(needle: "Hidden command"),
     );
-    var sub: str = renderHelp(cli: cli, path: ["add"]);
+    var sub: string = renderHelp(cli: cli, path: ["add"]);
     failed = failed + check(
         label: "subcommand usage",
         condition: sub.contains(needle: "Usage: spa add [OPTIONS] <NAME>"),
@@ -156,7 +155,7 @@ fn rendering() -> int {
 fn requests() -> int {
     var mut failed: int = 0;
     var cli: Cli = sample();
-    var help: ParseError = errorOf(cli: cli, argv: ["--help"]);
+    var help: ArgsParseError = errorOf(cli: cli, argv: ["--help"]);
     failed = failed + check(
         label: "--help is a HelpRequested",
         condition: help.kind == ParseErrorKind::HelpRequested && help.isHelp(),
@@ -185,12 +184,12 @@ fn requests() -> int {
             kind: ParseErrorKind::HelpRequested,
         ),
     );
-    var subHelp: ParseError = errorOf(cli: cli, argv: ["add", "--help"]);
+    var subHelp: ArgsParseError = errorOf(cli: cli, argv: ["add", "--help"]);
     failed = failed + check(
         label: "subcommand help",
         condition: subHelp.message.contains(needle: "Usage: spa add"),
     );
-    var version: ParseError = errorOf(cli: cli, argv: ["--version"]);
+    var version: ArgsParseError = errorOf(cli: cli, argv: ["--version"]);
     failed = failed + check(
         label: "--version",
         condition: version.isVersion()

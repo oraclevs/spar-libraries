@@ -1,12 +1,12 @@
-import { LogLevel } from "./level.spar";
-import { LogField } from "./field.spar";
+use mod self::level::{ LogLevel };
+use mod self::field::{ LogField };
 
 // What a logger call produces. Formatters and sinks see only this.
 // `timestamp` is milliseconds since the epoch; 0 means unknown.
 export struct LogRecord {
     level: LogLevel;
-    message: str;
+    message: string;
     timestamp: int = 0;
-    loggerName: str = "";
+    loggerName: string = "";
     fields: List<LogField> = [];
 };

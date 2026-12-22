@@ -67,6 +67,7 @@ typedef struct SparAsync SparAsync;   /* async completion object */
 #define SPAR_TAG_BOOL     1u
 #define SPAR_TAG_INT      2u
 #define SPAR_TAG_FLOAT    3u
+#define SPAR_TAG_UINT     4u
 /* tags >= 16 carry a generational handle in the payload */
 #define SPAR_TAG_STRING   16u
 #define SPAR_TAG_BYTES    17u
@@ -91,6 +92,7 @@ typedef struct SparValue {
 static inline SparValue spar_void(void) { SparValue v; v.tag = SPAR_TAG_VOID; v.flags = 0; v.payload.u64 = 0; return v; }
 static inline SparValue spar_bool(int b) { SparValue v; v.tag = SPAR_TAG_BOOL; v.flags = 0; v.payload.u64 = b ? 1u : 0u; return v; }
 static inline SparValue spar_int(int64_t i) { SparValue v; v.tag = SPAR_TAG_INT; v.flags = 0; v.payload.i64 = i; return v; }
+static inline SparValue spar_uint(uint64_t i) { SparValue v; v.tag = SPAR_TAG_UINT; v.flags = 0; v.payload.u64 = i; return v; }
 static inline SparValue spar_float(double f) { SparValue v; v.tag = SPAR_TAG_FLOAT; v.flags = 0; v.payload.f64 = f; return v; }
 
 typedef uint64_t SparRef;    /* persistent reference, 0 invalid */

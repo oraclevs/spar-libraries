@@ -22,36 +22,36 @@ export enum ParseErrorKind {
 // their `message` holds the text to print on stdout and exitCode() is 0.
 export struct ParseError {
     kind: ParseErrorKind;
-    message: str;
-    argument: str = "";
-    path: List<str> = [];
-    suggestion: str = "";
-    usage: str = "";
+    message: string;
+    argument: string = "";
+    path: List<string> = [];
+    suggestion: string = "";
+    usage: string = "";
 };
 
 impl ParseError {
-    fn isHelp(self) -> bool {
+    export fn isHelp(self) -> bool {
         return self.kind == ParseErrorKind::HelpRequested;
     };
-    fn isVersion(self) -> bool {
+    export fn isVersion(self) -> bool {
         return self.kind == ParseErrorKind::VersionRequested;
     };
-    fn isFailure(self) -> bool {
+    export fn isFailure(self) -> bool {
         return self.kind != ParseErrorKind::HelpRequested
             && self.kind != ParseErrorKind::VersionRequested;
     };
-    fn exitCode(self) -> int {
+    export fn exitCode(self) -> int {
         if self.isFailure() {
             return 2;
         }
         return 0;
     };
-    fn render(self) -> str {
+    export fn render(self) -> string {
         // The text a command line tool would print for this error.
         if !self.isFailure() {
             return self.message;
         }
-        var mut text: str = "error: ${self.message}";
+        var mut text: string = "error: ${self.message}";
         if self.suggestion != "" {
             text = text + "\n\n  tip: did you mean '${self.suggestion}'?";
         }

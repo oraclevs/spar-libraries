@@ -1,6 +1,6 @@
-import { Logger } from "../src/core/logger.spar";
-import { LoggerConfig } from "../src/core/config.spar";
-import { LogLevel } from "../src/core/level.spar";
+use mod super::src::core::logger::{ Logger };
+use mod super::src::core::config::{ LoggerConfig };
+use mod super::src::core::level::{ LogLevel };
 
 // Only warn, error and fatal are written.
 fn main() -> int {

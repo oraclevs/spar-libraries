@@ -8,7 +8,7 @@ export enum LogLevel {
     Fatal
 };
 
-fn levelRank(level: LogLevel) -> int {
+export fn levelRank(level: LogLevel) -> int {
     if level == LogLevel::Trace {
         return 0;
     } else if level == LogLevel::Debug {
@@ -24,7 +24,7 @@ fn levelRank(level: LogLevel) -> int {
 };
 
 // Lower-case name: "info".
-fn levelName(level: LogLevel) -> str {
+export fn levelName(level: LogLevel) -> string {
     if level == LogLevel::Trace {
         return "trace";
     } else if level == LogLevel::Debug {
@@ -40,6 +40,6 @@ fn levelName(level: LogLevel) -> str {
 };
 
 // True when `level` is at least as severe as `minimum`.
-fn levelAtLeast(level: LogLevel, minimum: LogLevel) -> bool {
+export fn levelAtLeast(level: LogLevel, minimum: LogLevel) -> bool {
     return levelRank(level: level) >= levelRank(level: minimum);
 };

@@ -9,14 +9,14 @@
 // Try it:  spar examples/subcommands.spar package add serde --rev 1.0 -vv
 //          spar examples/subcommands.spar --help
 //          spar examples/subcommands.spar package --help
-import { Cli } from "../src/config/cli.spar";
-import { SubCommand } from "../src/config/command.spar";
-import { ArgOption } from "../src/config/option.spar";
-import { Flag, FlagAction } from "../src/config/flag.spar";
-import { Positional } from "../src/config/positional.spar";
-import { ValueSpec, ValueCollection } from "../src/config/value_spec.spar";
-import { Matches } from "../src/result/matches.spar";
-import { parseOrExit } from "../src/parser/parser.spar";
+use mod super::src::config::cli::{ Cli };
+use mod super::src::config::command::{ SubCommand };
+use mod super::src::config::option::{ ArgOption };
+use mod super::src::config::flag::{ Flag, FlagAction };
+use mod super::src::config::positional::{ Positional };
+use mod super::src::config::value_spec::{ ValueSpec, ValueCollection };
+use mod super::src::result::matches::{ Matches };
+use mod super::src::parser::parser::{ parseOrExit };
 
 fn buildCli() -> Cli {
     return Cli(
@@ -130,17 +130,17 @@ fn buildCli() -> Cli {
 fn main() -> int {
     var matches: Matches = parseOrExit(cli: buildCli());
     var verbosity: int = matches.count(name: "verbose");
-    var path: List<str> = matches.commandPath();
-    var joined: str = path.join(separator: " ");
+    var path: List<string> = matches.commandPath();
+    var joined: string = path.join(separator: " ");
     println(value: "command: ${joined}");
     println(value: "verbosity: ${verbosity}");
-    var config: str = matches
+    var config: string = matches
         .getStr(name: "config")
         .unwrapOr(fallback: "(none)");
     println(value: "config: ${config}");
     if matches.has(name: "name") {
-        var name: str = matches.getStr(name: "name").unwrap();
-        var rev: str = matches.getStr(name: "rev").unwrap();
+        var name: string = matches.getStr(name: "name").unwrap();
+        var rev: string = matches.getStr(name: "rev").unwrap();
         var dev: bool = matches.flag(name: "dev");
         println(value: "name: ${name}  rev: ${rev}  dev: ${dev}");
     }

@@ -1,20 +1,19 @@
-import { Cli } from "../src/config/cli.spar";
-import { SubCommand } from "../src/config/command.spar";
-import { ArgOption } from "../src/config/option.spar";
-import { Flag, FlagAction } from "../src/config/flag.spar";
-import { Positional } from "../src/config/positional.spar";
-import { CliSettings } from "../src/config/settings.spar";
-import { Matches } from "../src/result/matches.spar";
-import { ParseError, ParseErrorKind } from "../src/result/parse_error.spar";
-import {
+use mod super::src::config::cli::{ Cli };
+use mod super::src::config::command::{ SubCommand };
+use mod super::src::config::option::{ ArgOption };
+use mod super::src::config::flag::{ Flag, FlagAction };
+use mod super::src::config::positional::{ Positional };
+use mod super::src::config::settings::{ CliSettings };
+use mod super::src::result::matches::{ Matches };
+use mod super::src::result::parse_error::{ ParseError as ArgsParseError, ParseErrorKind };
+use mod self::support::{
     check,
     checkEq,
     report,
     good,
-    succeeds,
     failsWith,
     errorOf
-} from "./support.spar";
+};
 
 fn tree() -> Cli {
     return Cli(
@@ -219,7 +218,7 @@ fn mistakes() -> int {
             kind: ParseErrorKind::UnknownCommand,
         ),
     );
-    var typo: ParseError = errorOf(cli: cli, argv: ["package", "ad"]);
+    var typo: ArgsParseError = errorOf(cli: cli, argv: ["package", "ad"]);
     failed = failed + checkEq(
         label: "subcommand suggestion",
         actual: typo.suggestion,
@@ -233,7 +232,7 @@ fn mistakes() -> int {
         label: "and its usage line",
         condition: typo.usage.contains(needle: "spa package"),
     );
-    var flagTypo: ParseError = errorOf(cli: cli, argv: ["--verbos"]);
+    var flagTypo: ArgsParseError = errorOf(cli: cli, argv: ["--verbos"]);
     failed = failed + checkEq(
         label: "flag suggestion",
         actual: flagTypo.suggestion,

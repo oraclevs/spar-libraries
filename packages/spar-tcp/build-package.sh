@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-cargo build --release
+target_dir=${CARGO_TARGET_DIR:-target}
+cargo build --release --locked
 host=$(rustc -vV | sed -n 's/^host: //p')
 case "$host" in
   x86_64-unknown-linux-gnu) key=linux_x86_64_gnu; ext=so ;;
@@ -12,5 +13,5 @@ case "$host" in
   *) echo "unsupported native package target: $host" >&2; exit 1 ;;
 esac
 mkdir -p "native/$key"
-cp "target/release/librust_tcp.$ext" "native/$key/librust_tcp.$ext"
+cp "$target_dir/release/librust_tcp.$ext" "native/$key/librust_tcp.$ext"
 echo "built native/$key/librust_tcp.$ext"

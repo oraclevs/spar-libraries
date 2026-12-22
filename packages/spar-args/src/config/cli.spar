@@ -1,16 +1,16 @@
-import { ArgOption } from "./option.spar";
-import { Flag } from "./flag.spar";
-import { Positional } from "./positional.spar";
-import { ArgGroup } from "./group.spar";
-import { SubCommand } from "./command.spar";
-import { HelpConfig } from "./help.spar";
-import { CliSettings } from "./settings.spar";
+use mod self::option::{ ArgOption };
+use mod self::flag::{ Flag };
+use mod self::positional::{ Positional };
+use mod self::group::{ ArgGroup };
+use mod self::command::{ SubCommand };
+use mod self::help::{ HelpConfig };
+use mod self::settings::{ CliSettings };
 
 export struct Cli {
-    name: str;
-    version: str = "";
-    about: str = "";
-    longAbout: str = "";
+    name: string;
+    version: string = "";
+    about: string = "";
+    longAbout: string = "";
     options: List<ArgOption> = [];
     flags: List<Flag> = [];
     positionals: List<Positional> = [];

@@ -1,8 +1,8 @@
-import { Test } from "../src/core/test.spar";
-import { TestSuite } from "../src/core/suite.spar";
-import { assertTrue, assertFalse } from "../src/assertions/basic.spar";
-import { assertEqual, assertEqualStr } from "../src/assertions/equality.spar";
-import { runMain } from "../src/cli/runner.spar";
+use mod super::src::core::test::{ Test };
+use mod super::src::core::suite::{ TestSuite };
+use mod super::src::assertions::basic::{ assertTrue, assertFalse };
+use mod super::src::assertions::equality::{ assertEqual, assertEqualStr };
+use mod super::src::cli::runner::{ runMain };
 
 fn additionWorks() -> void {
     assertEqual(actual: 2 + 2, expected: 4);
@@ -13,7 +13,7 @@ fn subtractionWorks() -> void {
 };
 
 fn greeting() -> void {
-    var name: str = "spar";
+    var name: string = "spar";
     assertEqualStr(actual: "hello ${name}", expected: "hello spar");
     assertTrue(actual: name.length() == 4);
     assertFalse(actual: name.length() == 5);
