@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the spar-test suite and type-checks sources and examples.
 cd "$(dirname "$0")/.." || exit 1
+spar install --offline || exit 1
 status=0
 spar exec tests/all.spar || status=1
 for file in src/lib.spar src/*/*.spar examples/*.spar; do

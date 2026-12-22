@@ -2,6 +2,7 @@
 # Unit tests, integration tests (uses the Rust TCP bridge), type-check
 # of every source/example, and a run of each example. Run from anywhere.
 cd "$(dirname "$0")/.." || exit 1
+spar install --offline || exit 1
 status=0
 spar exec tests/all.spar || status=1
 spar exec tests/integration.spar || status=1

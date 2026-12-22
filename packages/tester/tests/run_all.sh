@@ -2,6 +2,7 @@
 # Runs the self-tests, type checks every source file and example, and checks the
 # runner's exit status end to end. Exit status is non-zero when anything fails.
 cd "$(dirname "$0")/.." || exit 1
+spar install --offline || exit 1
 status=0
 
 spar tests/all.spar || status=1
