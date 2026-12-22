@@ -49,7 +49,7 @@ Status key: [x] done and verified, [ ] not done, [~] partial / documented limit.
 - [x] run_all.sh passes (tests, spar check, examples)
 
 ## Findings
-- Stale `tester/spar.package.spar` pointed at `../argparser` (dir is `spar-args`), breaking spar-test; fixed the path and re-locked.
+- Stale `tester/SparManifest.spar` pointed at `../argparser` (dir is `spar-args`), breaking spar-test; fixed the path and re-locked.
 - `export` is only for struct/enum/type/var; `fn` is visible to importers without it.
 - Params are immutable; mutation needs `mut self` methods, so loggers are `var mut`.
 - ANSI escapes cannot be written in string literals; derived from `std/terminal`.

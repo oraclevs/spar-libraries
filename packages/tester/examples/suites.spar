@@ -1,10 +1,10 @@
-import { Test } from "../src/core/test.spar";
-import { TestSuite } from "../src/core/suite.spar";
-import { assertEqual, assertEqualStr } from "../src/assertions/equality.spar";
-import { assertGreater } from "../src/assertions/comparison.spar";
-import { assertStringContains, assertStartsWith } from "../src/assertions/strings.spar";
-import { assertContains, assertContainsStr, assertLength } from "../src/assertions/collections.spar";
-import { runMain } from "../src/cli/runner.spar";
+use mod super::src::core::test::{ Test };
+use mod super::src::core::suite::{ TestSuite };
+use mod super::src::assertions::equality::{ assertEqual, assertEqualStr };
+use mod super::src::assertions::comparison::{ assertGreater };
+use mod super::src::assertions::strings::{ assertStringContains, assertStartsWith };
+use mod super::src::assertions::collections::{ assertContains, assertContainsStr, assertLength };
+use mod super::src::cli::runner::{ runMain };
 
 fn adds() -> void { assertEqual(actual: 1 + 1, expected: 2); };
 fn bigger() -> void { assertGreater(actual: 10, bound: 3); };

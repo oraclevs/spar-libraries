@@ -18,45 +18,45 @@ export struct Value {
     intVal: int = 0;
     floatVal: float = 0.0;
     boolVal: bool = false;
-    strVal: str = "";
+    strVal: string = "";
     ints: List<int> = [];
     floats: List<float> = [];
     bools: List<bool> = [];
-    strs: List<str> = [];
+    strs: List<string> = [];
 };
 
-fn unsetValue() -> Value {
+export fn unsetValue() -> Value {
     return Value();
 };
 
-fn intValue(value: int) -> Value {
+export fn intValue(value: int) -> Value {
     return Value(kind: AssertedKind::Int, intVal: value);
 };
 
-fn floatValue(value: float) -> Value {
+export fn floatValue(value: float) -> Value {
     return Value(kind: AssertedKind::Float, floatVal: value);
 };
 
-fn boolValue(value: bool) -> Value {
+export fn boolValue(value: bool) -> Value {
     return Value(kind: AssertedKind::Bool, boolVal: value);
 };
 
-fn strValue(value: str) -> Value {
+export fn strValue(value: string) -> Value {
     return Value(kind: AssertedKind::Str, strVal: value);
 };
 
-fn intListValue(value: List<int>) -> Value {
+export fn intListValue(value: List<int>) -> Value {
     return Value(kind: AssertedKind::IntList, ints: value);
 };
 
-fn floatListValue(value: List<float>) -> Value {
+export fn floatListValue(value: List<float>) -> Value {
     return Value(kind: AssertedKind::FloatList, floats: value);
 };
 
-fn boolListValue(value: List<bool>) -> Value {
+export fn boolListValue(value: List<bool>) -> Value {
     return Value(kind: AssertedKind::BoolList, bools: value);
 };
 
-fn strListValue(value: List<str>) -> Value {
+export fn strListValue(value: List<string>) -> Value {
     return Value(kind: AssertedKind::StrList, strs: value);
 };

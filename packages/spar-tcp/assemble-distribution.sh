@@ -38,7 +38,7 @@ mkdir -p dist
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/$name/src" "$stage/$name/native"
-cp spar.package.spar README.md "$stage/$name/"
+cp SparManifest.spar README.md "$stage/$name/"
 cp src/lib.spar "$stage/$name/src/"
 cp native/interface.json "$stage/$name/native/"
 for artifact in "${required[@]}"; do

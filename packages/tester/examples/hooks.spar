@@ -1,7 +1,7 @@
-import { Test } from "../src/core/test.spar";
-import { TestSuite } from "../src/core/suite.spar";
-import { assertEqual } from "../src/assertions/equality.spar";
-import { runMain } from "../src/cli/runner.spar";
+use mod super::src::core::test::{ Test };
+use mod super::src::core::suite::{ TestSuite };
+use mod super::src::assertions::equality::{ assertEqual };
+use mod super::src::cli::runner::{ runMain };
 
 // Hooks are plain functions. Spar has no closures over locals, so shared
 // fixtures live at module scope.

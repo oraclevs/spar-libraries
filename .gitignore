@@ -1,6 +1,6 @@
 **/target/
 **/dist/
-**/spar.package.lock.spar
+**/SparLock.spar
 **/.spa/
 **/*.key
 .DS_Store

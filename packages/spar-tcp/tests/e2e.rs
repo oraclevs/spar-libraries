@@ -22,8 +22,8 @@ impl App {
         ));
         fs::create_dir_all(path.join("src")).unwrap();
         let package = Path::new(env!("CARGO_MANIFEST_DIR"));
-        fs::write(path.join("spar.package.spar"), format!(
-            "struct Package {{ name: str = \"tcp-probe\"; version: str = \"0.1.0\"; kind: str = \"application\"; entry: str = \"src/main.spar\"; }};\nstruct Dependencies {{ tcp: str = \"path:{}\"; }};\n", spar_path(package)
+        fs::write(path.join("SparManifest.spar"), format!(
+            "var sparConfig: Record = {{ name: \"tcp-probe\"; version: \"0.1.0\"; kind: \"application\"; entry: \"src/main.spar\"; dependencies: {{ tcp: \"path:{}\"; }}; }};\n", spar_path(package)
         )).unwrap();
         let app = Self(path);
         app.run(&["install"]);
@@ -77,9 +77,9 @@ fn client_byte_stream_and_half_close() {
     let payload = app.0.join("payload.txt");
     fs::write(&payload, b"file").unwrap();
     app.write(&format!(r#"
-import pkg {{ socketIpv4, socketBind, socketConnect, setNoDelay, noDelay, setKeepAlive,
+use pkg tcp::{{ socketIpv4, socketBind, socketConnect, setNoDelay, noDelay, setKeepAlive,
     setReadTimeout, writeText, peek, readExact, newBuffer, readInto, bufferPrefix, sendFile, receiveBufferSize, sendBufferSize, splitReader, splitWriter, readHalfExact, writeHalfText, closeReadHalf, closeWriteHalf, shutdownWrite, close,
-    addressIp, addressPort, addressIsIpv6, resolveAddresses, parseSocketAddress, formatSocketAddress }} from "tcp";
+    addressIp, addressPort, addressIsIpv6, resolveAddresses, parseSocketAddress, formatSocketAddress }};
 fn main() -> int {{
     var address = parseSocketAddress(value: "{addr}");
     if formatSocketAddress(value: address) != "{addr}" {{ panic(message: "address formatting"); }}
@@ -123,8 +123,8 @@ fn configured_listener_accepts_and_closes() {
     drop(probe);
     let app = App::new();
     app.write(&format!(r#"
-import pkg {{ socketIpv4, socketSetReuseAddress, socketBind, socketListen,
-    localAddress, acceptTimeout, newBuffer, readInto, bufferPrefix, writeBuffer, close, closeListener }} from "tcp";
+use pkg tcp::{{ socketIpv4, socketSetReuseAddress, socketBind, socketListen,
+    localAddress, acceptTimeout, newBuffer, readInto, bufferPrefix, writeBuffer, close, closeListener }};
 fn main() -> int {{
     var socket = socketIpv4();
     socketSetReuseAddress(handle: socket, enabled: true);
@@ -235,7 +235,7 @@ fn tls_client_verifies_name_and_exchanges_bytes() {
         assert!(tls.read(&mut byte).is_err());
     });
     app.write(&format!(r#"
-import pkg {{ connectTls, writeText, readExact, close }} from "tcp";
+use pkg tcp::{{ connectTls, writeText, readExact, close }};
 fn main() -> int {{
     var stream = connectTls(address: "{addr}", serverName: "localhost", caCertPath: "{}", timeoutMillis: 5000);
     writeText(connection: stream, text: "ping");
@@ -247,7 +247,7 @@ fn main() -> int {{
     app.run(&["check", "src/main.spar"]);
     app.run(&["exec", "src/main.spar"]);
     app.write(&format!(r#"
-import pkg {{ connectTls }} from "tcp";
+use pkg tcp::{{ connectTls }};
 fn main() -> int {{
     connectTls(address: "{addr}", serverName: "wrong.example", caCertPath: "{}", timeoutMillis: 5000);
     return 0;
@@ -269,7 +269,7 @@ fn listener_timeout_and_close_are_reported() {
     let app = App::new();
     app.write(
         r#"
-import pkg { listen, acceptTimeout } from "tcp";
+use pkg tcp::{ listen, acceptTimeout };
 fn main() -> int {
     var listener = listen(address: "127.0.0.1:0");
     acceptTimeout(listener: listener, millis: 25);
@@ -287,7 +287,7 @@ fn main() -> int {
     assert!(String::from_utf8_lossy(&output.stderr).contains("TCP accept timed out"));
     app.write(
         r#"
-import pkg { listen, closeListener, accept } from "tcp";
+use pkg tcp::{ listen, closeListener, accept };
 fn main() -> int {
     var listener = listen(address: "127.0.0.1:0");
     closeListener(listener: listener);
@@ -315,8 +315,8 @@ fn ipv6_only_listener() {
     drop(probe);
     let app = App::new();
     app.write(&format!(r#"
-import pkg {{ socketIpv6, socketSetIpv6Only, socketBind, socketListen, acceptTimeout,
-    readExact, writeText, close, closeListener }} from "tcp";
+use pkg tcp::{{ socketIpv6, socketSetIpv6Only, socketBind, socketListen, acceptTimeout,
+    readExact, writeText, close, closeListener }};
 fn main() -> int {{
     var socket = socketIpv6();
     socketSetIpv6Only(handle: socket, enabled: true);
@@ -371,7 +371,7 @@ fn hostname_connect_uses_available_address_family() {
     });
     let app = App::new();
     app.write(&format!(r#"
-import pkg {{ connect, readExact, close }} from "tcp";
+use pkg tcp::{{ connect, readExact, close }};
 fn main() -> int {{
     var conn = connect(address: "localhost:{port}", timeoutMillis: 3000);
     if readExact(connection: conn, count: 2).toUtf8().unwrap() != "ok" {{ panic(message: "hostname connect"); }}
@@ -403,8 +403,8 @@ fn async_client_reads_writes_and_observes_eof() {
     fs::write(&payload, b"ping").unwrap();
     app.write(&format!(
         r#"
-import pkg {{ connectAsync, readAsync, writeAllAsync, closeAsync }} from "tcp";
-import pkg {{ readBytes }} from "std/fs";
+use pkg tcp::{{ connectAsync, readAsync, writeAllAsync, closeAsync }};
+use pkg std::fs::{{ readBytes }};
 async fn main() -> int {{
     var connection = await connectAsync(address: "{address}", timeoutMillis: 5000);
     var sent: int = await writeAllAsync(connection: connection, data: readBytes(path: "{payload}"));
@@ -431,7 +431,7 @@ fn async_listener_accepts_and_echoes() {
     drop(probe);
     let app = App::new();
     app.write(&format!(r#"
-import pkg {{ listenAsync, asyncListenerLocalAddress, acceptAsync, readAsync, writeAllAsync, closeAsync, closeAsyncListener }} from "tcp";
+use pkg tcp::{{ listenAsync, asyncListenerLocalAddress, acceptAsync, readAsync, writeAllAsync, closeAsync, closeAsyncListener }};
 async fn main() -> int {{
     var listener = listenAsync(address: "{address}");
     if asyncListenerLocalAddress(listener: listener) != "{address}" {{ panic(message: "async address"); }}
@@ -481,8 +481,8 @@ fn async_accept_cancels_pending_operation() {
     let app = App::new();
     app.write(
         r#"
-import pkg { listenAsync, acceptAsync, cancelAsyncAccept } from "tcp";
-import pkg { sleepMillis } from "std/time";
+use pkg tcp::{ listenAsync, acceptAsync, cancelAsyncAccept };
+use pkg std::time::{ sleepMillis };
 async fn main() -> int {
     var listener = listenAsync(address: "127.0.0.1:0");
     var pending = acceptAsync(listener: listener);
@@ -520,8 +520,8 @@ fn async_read_cancels_without_closing_socket() {
     let app = App::new();
     app.write(&format!(
         r#"
-import pkg {{ connectAsync, readAsync, cancelAsyncRead }} from "tcp";
-import pkg {{ sleepMillis }} from "std/time";
+use pkg tcp::{{ connectAsync, readAsync, cancelAsyncRead }};
+use pkg std::time::{{ sleepMillis }};
 async fn main() -> int {{
     var connection = await connectAsync(address: "{address}", timeoutMillis: 5000);
     var pending = readAsync(connection: connection, maxBytes: 16);
@@ -566,8 +566,8 @@ fn async_many_pending_reads_complete_without_worker_starvation() {
     let app = App::new();
     app.write(&format!(
         r#"
-import pkg {{ connectAsync, readAsync, closeAsync }} from "tcp";
-import pkg {{ all }} from "std/async";
+use pkg tcp::{{ connectAsync, readAsync, closeAsync }};
+use pkg std::async::{{ all }};
 async fn main() -> int {{
     var mut reads: [Promise<Bytes>] = [];
     var mut connections: [AsyncTcpConnectionHandle] = [];
@@ -621,8 +621,8 @@ fn async_write_all_handles_socket_backpressure() {
     fs::write(&payload, vec![0x5a; 2 * 1024 * 1024]).unwrap();
     app.write(&format!(
         r#"
-import pkg {{ connectAsync, writeAllAsync, closeAsync }} from "tcp";
-import pkg {{ readBytes }} from "std/fs";
+use pkg tcp::{{ connectAsync, writeAllAsync, closeAsync }};
+use pkg std::fs::{{ readBytes }};
 async fn main() -> int {{
     var connection = await connectAsync(address: "{address}", timeoutMillis: 5000);
     var sent = await writeAllAsync(connection: connection, data: readBytes(path: "{payload}"));

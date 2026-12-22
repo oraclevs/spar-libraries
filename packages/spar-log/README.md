@@ -12,9 +12,9 @@ spar add log path:../spar-log
 Spar has no re-exports, so import each name from its file:
 
 ```spar
-import pkg { Logger } from "log/core/logger";
-import pkg { LoggerConfig } from "log/core/config";
-import pkg { LogLevel } from "log/core/level";
+use pkg log::core::logger::{ Logger };
+use pkg log::core::config::{ LoggerConfig };
+use pkg log::core::level::{ LogLevel };
 ```
 
 ## Quick start
@@ -79,7 +79,7 @@ Children copy the config; they do not share Memory-sink output or error counters
 
 JSON strings are escaped by `std/json`. Customize with `Formatter(showTimestamp:,
 showLevel:, showLoggerName:, color:)`, or set `useCustom: true` and `custom:`
-to a `fn(LogRecord) -> str`. `consoleSink()` colors automatically when stdout and stderr are terminals and stays plain when piped; `coloredConsoleSink()` always colors. File sinks are never colored (validation rejects it). Levels, logger names and field keys are colored. Pretty
+to a `fn(LogRecord) -> string`. `consoleSink()` colors automatically when stdout and stderr are terminals and stays plain when piped; `coloredConsoleSink()` always colors. File sinks are never colored (validation rejects it). Levels, logger names and field keys are colored. Pretty
 timestamps are `HH:MM:SS` in UTC.
 
 ## Sinks
@@ -93,7 +93,7 @@ LoggerConfig(sinks: [consoleSink(), fileSink(path: "./app.log")])
 - `consoleSink()`: stdout, or stderr from `stderrFrom` (default warn).
 - `fileSink(path:)`: appends one line per record, never truncates.
 - `memorySink()`: records land in `logger.records` and `logger.lines`; for tests.
-- `customSink(write:)`: calls your `fn(str) -> void`.
+- `customSink(write:)`: calls your `fn(string) -> void`.
 
 Customize with `Sink(kind: SinkKind::File, path: "x.log", formatter: compactFormatter(), minLevel: LogLevel::Warn)`.
 
@@ -109,7 +109,7 @@ is an extra `fn(LogRecord) -> bool`; `clock` is the timestamp source.
 
 `validateConfig(config:)` returns a list of problems: no sinks, empty file path,
 duplicate file path, colour on a file sink. `checkedLogger(name:, config:)`
-returns `Result<Logger, str>` and fails on the first problem.
+returns `Result<Logger, string>` and fails on the first problem.
 
 ## Examples and tests
 

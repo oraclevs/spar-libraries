@@ -1,12 +1,12 @@
-import { Value, unsetValue } from "./value.spar";
+use mod self::value::{ Value, unsetValue };
 
 // What one failed assertion reports. Pure data; reporters decide how to show it.
 // `testName` is filled in by the runner. Spar exposes no file/line information,
 // so there is no source location yet.
 export struct Failure {
-    assertion: str;
-    message: str = "";
+    assertion: string;
+    message: string = "";
     expected: Value = unsetValue();
     actual: Value = unsetValue();
-    testName: str = "";
+    testName: string = "";
 };

@@ -3,16 +3,16 @@
 //   spar examples/typed.spar --size 3 --ratio 0.5 --mode fast --tags a,b,c
 //   spar examples/typed.spar --point 3 4 --enabled yes
 //   spar examples/typed.spar --mode turbo        (error: not a valid choice)
-import { Cli } from "../src/config/cli.spar";
-import { ArgOption } from "../src/config/option.spar";
-import { Choice } from "../src/config/choice.spar";
-import {
+use mod super::src::config::cli::{ Cli };
+use mod super::src::config::option::{ ArgOption };
+use mod super::src::config::choice::{ Choice };
+use mod super::src::config::value_spec::{
     ValueSpec,
     ValueKind,
     ValueCollection
-} from "../src/config/value_spec.spar";
-import { Matches } from "../src/result/matches.spar";
-import { parseOrExit } from "../src/parser/parser.spar";
+};
+use mod super::src::result::matches::{ Matches };
+use mod super::src::parser::parser::{ parseOrExit };
 
 fn buildCli() -> Cli {
     return Cli(
@@ -76,7 +76,7 @@ fn buildCli() -> Cli {
 fn main() -> int {
     var m: Matches = parseOrExit(cli: buildCli());
     var size: int = m.getInt(name: "size").unwrap();
-    var mode: str = m.getStr(name: "mode").unwrap();
+    var mode: string = m.getStr(name: "mode").unwrap();
     println(value: "size = ${size}");
     println(value: "mode = ${mode}");
     if m.has(name: "ratio") {
@@ -87,7 +87,7 @@ fn main() -> int {
         var on: bool = m.getBool(name: "enabled").unwrap();
         println(value: "enabled = ${on}");
     }
-    var tags: List<str> = m.getList(name: "tags");
+    var tags: List<string> = m.getList(name: "tags");
     println(value: "tags = ${tags.length()}");
     var point: List<int> = m.getInts(name: "point");
     if point.length() == 2 {

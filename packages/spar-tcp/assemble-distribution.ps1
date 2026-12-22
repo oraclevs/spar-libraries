@@ -26,7 +26,7 @@ $stage = Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRando
 try {
     $root = Join-Path $stage $name
     New-Item -ItemType Directory -Force (Join-Path $root 'src'), (Join-Path $root 'native'), 'dist' | Out-Null
-    Copy-Item spar.package.spar, README.md $root
+    Copy-Item SparManifest.spar, README.md $root
     Copy-Item src/lib.spar (Join-Path $root 'src')
     Copy-Item native/interface.json (Join-Path $root 'native')
     foreach ($artifact in $required) {

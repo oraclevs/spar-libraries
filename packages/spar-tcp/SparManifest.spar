@@ -1,0 +1,18 @@
+var sparConfig: Record = {
+    name: "tcp";
+    version: "0.1.0";
+    kind: "library";
+    entry: "src/lib.spar";
+    native: {
+        module: "nativeTcp";
+        abi: "spar-native-1";
+        capabilities: "strings,bytes,typed-arrays,resources,async";
+        interface: "native/interface.json";
+        linuxX8664Gnu: "native/linux_x86_64_gnu/librust_tcp.so";
+        linuxX8664Musl: "native/linux_x86_64_musl/librust_tcp.so";
+        linuxAarch64Gnu: "native/linux_aarch64_gnu/librust_tcp.so";
+        macosX8664: "native/macos_x86_64/librust_tcp.dylib";
+        macosAarch64: "native/macos_aarch64/librust_tcp.dylib";
+        windowsX8664Msvc: "native/windows_x86_64_msvc/rust_tcp.dll";
+    };
+};

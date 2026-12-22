@@ -1,8 +1,8 @@
-import { Failure } from "./failure.spar";
-import { TestResult, TestStatus } from "./test_result.spar";
+use mod self::failure::{ Failure };
+use mod self::test_result::{ TestResult, TestStatus };
 
 export struct SuiteResult {
-    name: str;
+    name: string;
     testResults: List<TestResult> = [];
     // Failures of beforeAll / afterAll hooks (not tied to one test).
     hookFailures: List<Failure> = [];
@@ -13,7 +13,7 @@ export struct SuiteResult {
 };
 
 // Appends a test result and keeps the counters in step.
-fn addTestResult(suite: SuiteResult, result: TestResult) -> SuiteResult {
+export fn addTestResult(suite: SuiteResult, result: TestResult) -> SuiteResult {
     var mut next: SuiteResult = suite;
     next.testResults.append(value: result);
     if result.status == TestStatus::Passed {

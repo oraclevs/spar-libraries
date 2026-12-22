@@ -1,12 +1,12 @@
 // A single test: a name and a plain Spar function to call.
 // `enabled: false` marks the test skipped. `tags` is free-form metadata.
-fn noop() -> void {
+export fn noop() -> void {
     return;
 };
 
 export struct Test {
-    name: str;
+    name: string;
     run: fn() -> void = noop;
     enabled: bool = true;
-    tags: List<str> = [];
+    tags: List<string> = [];
 };

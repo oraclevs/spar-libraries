@@ -4,12 +4,12 @@ A command line argument parser for Spar: flags, options, positionals, nested
 subcommands, typed values, validation, and generated help.
 
 ```spar
-import { Cli } from "src/config/cli.spar";
-import { ArgOption } from "src/config/option.spar";
-import { Flag } from "src/config/flag.spar";
-import { Positional } from "src/config/positional.spar";
-import { Matches } from "src/result/matches.spar";
-import { parseOrExit } from "src/parser/parser.spar";
+use mod self::src::config::cli::{ Cli };
+use mod self::src::config::option::{ ArgOption };
+use mod self::src::config::flag::{ Flag };
+use mod self::src::config::positional::{ Positional };
+use mod self::src::result::matches::{ Matches };
+use mod self::src::parser::parser::{ parseOrExit };
 
 fn main() -> int {
     var cli: Cli = Cli(

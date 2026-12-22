@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: spar-libraries
+      - uses: actions/checkout@v4
+        with:
+          repository: oraclevs/spar
+          ref: beta
+          path: spar
+      - uses: actions/checkout@v4
+        with:
+          repository: oraclevs/spar-command
+          ref: main
+          path: spar-command
+      - uses: actions/checkout@v4
+        with:
+          repository: oraclevs/spar-process
+          ref: beta
+          path: spar-process
+      - uses: actions/checkout@v4
+        with:
+          repository: oraclevs/scoc
+          ref: main
+          path: scoc
+      - run: cp -R spar-libraries/sdk/spar-native-sys spar-native-sys
+      - uses: dtolnay/rust-toolchain@stable
+      - run: diff -qr spar/stdlib spar-libraries/stdlib
+      - run: cargo build --release --locked
+        working-directory: spar
+      - run: echo "${{ github.workspace }}/spar/target/release" >> "$GITHUB_PATH"
+      - run: bash tests/run_all.sh
+        working-directory: spar-libraries/packages/spar-args
+      - run: bash tests/run_all.sh
+        working-directory: spar-libraries/packages/spar-log
+      - run: bash tests/run_all.sh
+        working-directory: spar-libraries/packages/tester
+      - run: bash tests/run_all.sh
+        working-directory: spar-libraries/packages/spar-web
+      - run: bash build-package.sh
+        working-directory: spar-libraries/packages/spar-tcp
+      - run: cargo test --locked
+        working-directory: spar-libraries/packages/spar-http-server/tests
+        env:
+          SPAR_BIN: ${{ github.workspace }}/spar/target/release/spar

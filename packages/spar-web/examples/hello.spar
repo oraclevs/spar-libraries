@@ -1,9 +1,9 @@
-import pkg { println } from "std/io";
-import { Context } from "../src/http/context.spar";
-import { Response } from "../src/http/response.spar";
-import { Route } from "../src/routing/route.spar";
-import { App } from "../src/app/app.spar";
-import { serveStdio } from "../src/transport/stdio.spar";
+use pkg std::io::{ println };
+use mod super::src::http::context::{ Context };
+use mod super::src::http::response::{ Response };
+use mod super::src::routing::route::{ Route };
+use mod super::src::app::app::{ App };
+use mod super::src::transport::stdio::{ serveStdio };
 
 fn home(ctx: Context) -> Response {
     return Response.text(value: "Hello from SPAR");
